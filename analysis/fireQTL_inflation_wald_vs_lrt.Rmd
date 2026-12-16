@@ -1,0 +1,106 @@
+---
+title: "FIRE-QTL: source of the QQ-plot inflation (Wald test vs. likelihood-ratio test)"
+author: "XSun"
+date: "2026-12-16"
+output:
+  workflowr::wflow_html:
+    code_folding: hide
+    toc: true
+---
+
+```{r message=FALSE, warning=FALSE}
+library(data.table)
+library(ggplot2)
+
+dir_qtl <- "/project/spott/xsun/fiberseq/3.fireQTL/"
+
+show_tab <- function(dt, caption, n = 10) {
+  DT::datatable(dt, rownames = FALSE,
+                caption = htmltools::tags$caption(style = 'caption-side: left; text-align: left; color:black;  font-size:150% ;', caption),
+                options = list(pageLength = n, dom = "t", ordering = FALSE))
+}
+```
+
+# 1. The FIRE-QTL mapping and the problem
+
+Kevin built the FIRE-QTL pipeline and mapped FIRE-QTLs in 27 YRI LCLs with a beta-binomial model: for each FIRE peak and each SNP within 2 kb, the number of FIRE reads out of all reads in each sample is modeled with a logit link. The model is fitted with `aod::betabin`, and the genotype effect is tested with a **Wald z test**. Everything here builds on Kevin's code, precomputed coverage and genotype files, and permutation results.
+
+Kevin's analysis pages: [FIRE-QTL analysis](https://kevinlkx.github.io/fiber-seq-analysis/index.html), [QTL models](https://kevinlkx.github.io/fiber-seq-analysis/QTL_models.html)
+
+**The problem:** the QQ plots showed inflation. Kevin's permutations on chr21/22 show that it is not real signal: after shuffling genotypes (or phenotypes), there are still about 13× more tests than expected at p < 1e-4 (λ = 1.06). The excess comes from the test itself.
+
+# 2. The fix: likelihood-ratio test with the multi-start fitter
+
+We refit every chr21/22 test (real genotypes and 10 genotype permutations, same filters, no covariates) two ways:
+
+- **Wald test** with `aod::betabin`, as in the earlier analysis (the earlier p-values were reproduced exactly)
+- **Likelihood-ratio test (LRT)** with the multi-start beta-binomial fitter from the pumseq project: LRT = 2 × (log-likelihood with genotype − log-likelihood without), compared with χ² (1 df)
+
+Grey points are the 10 permutations (each permutation is its own series), blue points are the real genotypes; the shaded band is the 95% interval for uniform p-values. Both panels contain the same 682,549 null and 68,250 observed tests.
+
+```{r fig.height=5.5, fig.width=11, warning=FALSE}
+d <- readRDS(file.path(dir_qtl, "results/pilot_wald_vs_lrt/summary/pilot_all_tests.rds"))[paired == TRUE]
+lev <- c("Wald test (aod)", "LRT (multi-start)")
+L <- rbind(d[, .(test = lev[1], perm_idx, p = wald_p)],
+           d[, .(test = lev[2], perm_idx, p = lrt_p)])
+L[, test := factor(test, levels = lev)]
+L[, set := factor(fifelse(perm_idx == 0, "Observed (real genotypes)", "Null (10 genotype permutations)"),
+                  levels = c("Null (10 genotype permutations)", "Observed (real genotypes)"))]
+setorder(L, test, perm_idx, p)
+L[, `:=`(i = seq_len(.N), n = .N), by = .(test, perm_idx)]
+L[, `:=`(expected = -log10((i - 0.5) / n), observed = -log10(p))]
+L <- L[L[, .I[i <= 2000 | !duplicated(round(expected * 200))], by = .(test, perm_idx)]$V1]   # thin the bulk only
+cap <- 12
+L[, `:=`(capped = observed > cap, y = pmin(observed, cap))]
+
+nn <- as.integer(median(d[perm_idx > 0, .N, by = perm_idx]$N))
+ii <- unique(round(exp(seq(0, log(nn), length.out = 400))))
+band <- data.table(expected = -log10((ii - 0.5) / nn),
+                   lo = -log10(qbeta(0.975, ii, nn - ii + 1)), hi = -log10(qbeta(0.025, ii, nn - ii + 1)))
+
+lam <- function(p) median(qchisq(p, 1, lower.tail = FALSE)) / qchisq(0.5, 1)
+ann <- rbind(d[, .(test = lev[1], lam_obs = lam(wald_p[perm_idx == 0]), lam_null = lam(wald_p[perm_idx > 0]),
+                   n_cap_null = sum(-log10(wald_p[perm_idx > 0]) > cap))],
+             d[, .(test = lev[2], lam_obs = lam(lrt_p[perm_idx == 0]), lam_null = lam(lrt_p[perm_idx > 0]),
+                   n_cap_null = sum(-log10(lrt_p[perm_idx > 0]) > cap))])
+ann[, test := factor(test, levels = lev)]
+ann[, label := sprintf("lambda: observed %.3f, null %.3f\nnull tests beyond 1e-%d (triangles at top): %d", lam_obs, lam_null, cap, n_cap_null)]
+
+ggplot(L, aes(expected, y)) +
+  geom_ribbon(data = band, aes(x = expected, ymin = lo, ymax = pmin(hi, cap)), inherit.aes = FALSE, fill = "#e6e6e6") +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#666666") +
+  geom_point(data = L[set != "Observed (real genotypes)"], aes(colour = set, shape = capped), size = 0.8, alpha = 0.5) +
+  geom_point(data = L[set == "Observed (real genotypes)"], aes(colour = set, shape = capped), size = 1.1) +
+  geom_text(data = ann, aes(x = 0, y = cap, label = label), hjust = 0, vjust = 1, size = 3.3, colour = "#333333", inherit.aes = FALSE) +
+  facet_wrap(~ test) +
+  scale_colour_manual(values = c("Null (10 genotype permutations)" = "#9c9c9c", "Observed (real genotypes)" = "#257de0"), name = NULL) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), guide = "none") +
+  coord_cartesian(ylim = c(0, cap)) +
+  labs(x = expression(Expected~-log[10](p)), y = expression(Observed~-log[10](p))) +
+  theme_bw(base_size = 12) + theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+- Under the null, the LRT brings the excess at p < 1e-5 from 65× down to 1.9×.
+- With the Wald test, the strongest observed hits look like the null (p < 1e-5: 107 observed vs 44.5 per permutation). With the LRT, they stand out (31 observed vs 1.3 per permutation).
+- A mild inflation remains in the bulk of the LRT p-values (λ = 1.06 under the null; see section 3). The genome-wide mapping handles it with per-peak permutation p-values.
+
+# 3. What accounts for the improvement?
+
+The improvement could come from the test (Wald → LRT) or from the fitter (`aod` → multi-start). We crossed the two on the same 681,848 null tests:
+
+```{r}
+dp <- fread(file.path(dir_qtl, "results/decompose_wald_lrt_multistart/summary/null_calibration_paired.tsv"))
+x <- dp[arm %in% c("aod_wald", "aod_lrt", "mle_wald", "ms_lrt")]
+x[, fitter := fifelse(arm %in% c("aod_wald", "aod_lrt"), "aod (earlier analysis)", "multi-start")]
+x[, test := fifelse(grepl("wald", arm), "Wald", "LRT")]
+x[, val := sprintf("%.2f× / %.2f×", `ratio_p<1e-04`, `ratio_p<1e-05`)]
+tab <- dcast(x, fitter ~ test, value.var = "val")[, .(fitter, Wald, LRT)]
+show_tab(tab, "Null tests below p < 1e-4 / p < 1e-5: observed ÷ expected (1 = calibrated)")
+```
+
+- **The test accounts for nearly all of the improvement.** The LRT is close to calibrated with either fitter (1.35× and 1.33× at p < 1e-4). The Wald test is inflated even with the correct multi-start fit (6.2×).
+- **`aod`'s fits make the Wald test worse** (12× instead of 6×). When the true dispersion φ is about 0, `aod`'s optimizer drifts to φ ≈ 1e-15, where the likelihood is floating-point noise and the numerical Hessian is meaningless. This produces the Wald p = 0 results.
+- **Multi-start makes no difference to calibration here.** Single-start and multi-start LRTs agree on all but a few hundred of 683k tests.
+- **The remaining LRT inflation** is in the 22% of tests where φ collapses to about 0 once genotype is added (3.4× at p < 1e-4); the other tests are calibrated (0.74×). This is the usual small-sample behavior of the LRT at the φ = 0 boundary with 27 samples.
+
+Scripts and results: `/project/spott/xsun/fiberseq/3.fireQTL/` (scripts 1–10)

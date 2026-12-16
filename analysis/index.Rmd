@@ -66,4 +66,12 @@ Checking the overlap of DNase peaks with cCREs peaks
 * [Link](DNase_overlap_cCREs.html)
 
 
+# FIRE-QTL mapping
 
+Source of the QQ-plot inflation in the FIRE-QTL mapping
+
+* [Wald test vs. likelihood-ratio test](fireQTL_inflation_wald_vs_lrt.html)
+
+Choosing the number of PCs as covariates
+
+* [M-value PCs, k = 0–5](fireQTL_PC_selection.html)

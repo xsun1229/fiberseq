@@ -1,0 +1,60 @@
+---
+title: "FIRE-QTL: choosing the number of PCs"
+author: "XSun"
+date: "2026-12-16"
+output:
+  workflowr::wflow_html:
+    code_folding: hide
+    toc: true
+---
+
+```{r message=FALSE, warning=FALSE}
+library(data.table)
+library(ggplot2)
+
+dir_qtl <- "/project/spott/xsun/fiberseq/3.fireQTL/"
+
+show_tab <- function(dt, caption, n = 10) {
+  DT::datatable(dt, rownames = FALSE,
+                caption = htmltools::tags$caption(style = 'caption-side: left; text-align: left; color:black;  font-size:150% ;', caption),
+                options = list(pageLength = n, dom = "t", ordering = FALSE))
+}
+col_fitter <- c("multi-start + LRT" = "#257de0", "aod + LRT" = "#f47230")
+```
+
+# 1. What we tested
+
+Following the pumseq project, we tested whether adding phenotype PCs as covariates increases the number of FIRE-QTLs, comparing k = 0, 1, 2, 3 and 5 PCs.
+
+- **PCs:** computed from FIRE M-values, M = log2((C + π) / (N − C + 1 − π)) for C FIRE reads out of N reads, where π is the peak's pooled FIRE fraction. Each peak was standardized, and PCA was run across the 27 samples using all 193,577 testable autosomal peaks (pumseq's `compute_mvalue_pcs()`).
+- **Test:** beta-binomial likelihood-ratio test (LRT) for each SNP–peak pair ([why the LRT](fireQTL_inflation_wald_vs_lrt.html)).
+- **Two versions**, following Kevin's suggestion: `aod::betabin` fits (the fitter used in the earlier analysis) and the multi-start fitter from pumseq.
+- **Window:** SNPs within 2 kb of the peak edges, following Kevin's suggestion; results using only SNPs inside the peak come from the same fits.
+- **Peak-level p-value:** the smallest SNP p-value in the window, calibrated by permuting FIRE counts, read counts and PCs together across samples (20 permutations per peak, continuing to 100 for promising peaks; beta approximation as in FastQTL). FIRE-QTL peaks are called at Storey q < 0.10.
+- **Chromosomes:** every third autosome (chr1, 4, 7, 10, 13, 16, 19, 22), 70,142 testable peaks.
+
+Scripts and results: `/project/spott/xsun/fiberseq/3.fireQTL/` (scripts 11–15)
+
+# 2. Result
+
+```{r fig.height=4, fig.width=9}
+disc <- rbind(fread(file.path(dir_qtl, "results/scan_pc_window_2kb/ms/summary/discoveries_by_k_window.tsv"))[, version := "multi-start + LRT"],
+              fread(file.path(dir_qtl, "results/scan_pc_window_2kb/aod/summary/discoveries_by_k_window.tsv"))[, version := "aod + LRT"])
+disc[, window := fifelse(window_kb == 0, "SNPs in peak", "SNPs within 2 kb")]
+ggplot(disc, aes(k, q0.10, colour = version)) +
+  geom_line(linewidth = 0.8) + geom_point(size = 2.5) +
+  facet_wrap(~ window, scales = "free_y") +
+  scale_colour_manual(values = col_fitter, name = NULL) +
+  scale_x_continuous(breaks = c(0, 1, 2, 3, 5)) +
+  expand_limits(y = 0) +
+  labs(x = "Number of PCs (k)", y = "FIRE-QTL peaks (q < 0.10)") +
+  theme_bw(base_size = 12) + theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+```{r}
+tab <- dcast(disc, version + window ~ k, value.var = "q0.10")
+setnames(tab, as.character(c(0, 1, 2, 3, 5)), paste0("k=", c(0, 1, 2, 3, 5)))
+show_tab(tab[order(window, -version)], "FIRE-QTL peaks at q < 0.10, by number of PCs (k)")
+```
+
+Discoveries fall steadily as PCs are added, in both versions and both windows. **k = 0 (no PCs) gives the most FIRE-QTLs**, so the genome-wide scan uses k = 0 with the multi-start fitter, for both the in-peak and the 2 kb windows.
