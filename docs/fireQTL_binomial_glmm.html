@@ -542,15 +542,15 @@ project makes it easier to run your code on other machines.</p>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree12d3e3868d981883dbf5c0f1b069abe1a736864etargetblank12d3e38a">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree29840afab8d60f697b3e1c817e82210c59cbda73targetblank29840afa">
 <span class="glyphicon glyphicon-ok text-success"
 aria-hidden="true"></span> <strong>Repository version:</strong>
-<a href="https://github.com/xsun1229/fiberseq/tree/12d3e3868d981883dbf5c0f1b069abe1a736864e" target="_blank">12d3e38</a>
+<a href="https://github.com/xsun1229/fiberseq/tree/29840afab8d60f697b3e1c817e82210c59cbda73" target="_blank">29840af</a>
 </a>
 </p>
 </div>
 <div
-id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree12d3e3868d981883dbf5c0f1b069abe1a736864etargetblank12d3e38a"
+id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree29840afab8d60f697b3e1c817e82210c59cbda73targetblank29840afa"
 class="panel-collapse collapse">
 <div class="panel-body">
 <p>
@@ -560,7 +560,7 @@ reproducibility.
 </p>
 <p>
 The results in this page were generated with repository version
-<a href="https://github.com/xsun1229/fiberseq/tree/12d3e3868d981883dbf5c0f1b069abe1a736864e" target="_blank">12d3e38</a>.
+<a href="https://github.com/xsun1229/fiberseq/tree/29840afab8d60f697b3e1c817e82210c59cbda73" target="_blank">29840af</a>.
 See the <em>Past versions</em> tab to see a history of the changes made
 to the R Markdown and HTML files.
 </p>
@@ -576,6 +576,9 @@ were generated:
 <pre><code>
 Untracked files:
     Untracked:  analysis/fireQTL_genomewide_k0.Rmd
+
+Unstaged changes:
+    Modified:   analysis/index.Rmd
 
 </code></pre>
 <p>
@@ -626,6 +629,40 @@ Message
 Rmd
 </td>
 <td>
+<a href="https://github.com/xsun1229/fiberseq/blob/29840afab8d60f697b3e1c817e82210c59cbda73/analysis/fireQTL_binomial_glmm.Rmd" target="_blank">29840af</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-12-22
+</td>
+<td>
+Edit FIRE-QTL binomial GLMM page intro
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/xsun1229/fiberseq/551420291405e56f3c832369c5e452070ebe173a/docs/fireQTL_binomial_glmm.html" target="_blank">5514202</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-12-22
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
 <a href="https://github.com/xsun1229/fiberseq/blob/12d3e3868d981883dbf5c0f1b069abe1a736864e/analysis/fireQTL_binomial_glmm.Rmd" target="_blank">12d3e38</a>
 </td>
 <td>
@@ -658,11 +695,11 @@ show_tab &lt;- function(dt, caption, n = 10) {
 }</code></pre>
 <div id="the-binomial-glmm" class="section level1">
 <h1>1. The binomial GLMM</h1>
-<p>As Xin and Kevin suggested, we tested a binomial generalized linear
-mixed model (GLMM) for FIRE-QTLs, as an alternative to the beta-binomial
-model. Kevin wrote the model (<code>test_fire_qtl_binom_glmm()</code> in
-his FIRE-QTL code, fitted with <code>glmmTMB</code>); see the “Binomial
-mixed model” section of his <a
+<p>We tested a binomial generalized linear mixed model (GLMM) for
+FIRE-QTLs, as an alternative to the beta-binomial model. Kevin wrote the
+model (<code>test_fire_qtl_binom_glmm()</code> in his FIRE-QTL code,
+fitted with <code>glmmTMB</code>); see the “Binomial mixed model”
+section of his <a
 href="https://kevinlkx.github.io/fiber-seq-analysis/QTL_models.html">QTL
 models</a> page.</p>
 <p>For sample <em>i</em> with <em>Y<sub>i</sub></em> FIRE reads out of
@@ -731,6 +768,43 @@ ggplot(L, aes(expected, y)) +
   labs(x = expression(Expected~-log[10](p)), y = expression(Observed~-log[10](p))) +
   theme_bw(base_size = 12) + theme(legend.position = &quot;bottom&quot;, panel.grid.minor = element_blank())</code></pre>
 <p><img src="figure/fireQTL_binomial_glmm.Rmd/unnamed-chunk-2-1.png" alt="" width="960" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-unnamed-chunk-2-1">
+Past versions of unnamed-chunk-2-1.png
+</button>
+</p>
+<div id="fig-unnamed-chunk-2-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://github.com/xsun1229/fiberseq/blob/551420291405e56f3c832369c5e452070ebe173a/docs/figure/fireQTL_binomial_glmm.Rmd/unnamed-chunk-2-1.png" target="_blank">5514202</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-12-22
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 <pre class="r"><code>nc &lt;- fread(file.path(dir_glmm, &quot;null_calibration_paired.tsv&quot;))
 nc[, model := fifelse(grepl(&quot;GLMM&quot;, arm), &quot;Binomial GLMM&quot;, &quot;Beta-binomial&quot;)]
 nc[, test := fifelse(grepl(&quot;^Wald&quot;, arm), &quot;Wald&quot;, &quot;LRT&quot;)]
