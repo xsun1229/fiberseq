@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="XSun" />
+
+<meta name="date" content="2026-12-18" />
+
+<title>FIRE-QTL: genome-wide mapping (no PCs)</title>
+
+<script src="site_libs/header-attrs-2.31/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<script src="site_libs/htmlwidgets-1.6.2/htmlwidgets.js"></script>
+<link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="site_libs/datatables-binding-0.22/datatables.js"></script>
+<link href="site_libs/dt-core-1.11.3/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="site_libs/dt-core-1.11.3/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="site_libs/dt-core-1.11.3/js/jquery.dataTables.min.js"></script>
+<link href="site_libs/crosstalk-1.2.0/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.0/js/crosstalk.min.js"></script>
+<link href="site_libs/font-awesome-6.2.1/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.2.1/css/v4-shims.min.css" rel="stylesheet" />
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">fiberseq</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+<li>
+  <a href="license.html">License</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/xsun1229/fiberseq">
+    <span class="fab fa-github"></span>
+     
+    Source code
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">FIRE-QTL: genome-wide mapping (no PCs)</h1>
+<h4 class="author">XSun</h4>
+<h4 class="date">2026-12-18</h4>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2026-12-22
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
+</p>
+<p>
+<strong>Knit directory:</strong> <code>fiberseq/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.1). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20250831code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20250831)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed20250831code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(20250831)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree6c951ce96bc52bd52c8a7d3bf5ecc7b3b7a68c1dtargetblank6c951cea">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://github.com/xsun1229/fiberseq/tree/6c951ce96bc52bd52c8a7d3bf5ecc7b3b7a68c1d" target="_blank">6c951ce</a>
+</a>
+</p>
+</div>
+<div
+id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree6c951ce96bc52bd52c8a7d3bf5ecc7b3b7a68c1dtargetblank6c951cea"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version
+<a href="https://github.com/xsun1229/fiberseq/tree/6c951ce96bc52bd52c8a7d3bf5ecc7b3b7a68c1d" target="_blank">6c951ce</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+working directory clean
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+
+<p>
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/fireQTL_genomewide_k0.Rmd</code>)
+and HTML (<code>docs/fireQTL_genomewide_k0.html</code>) files. If you’ve
+configured a remote Git repository (see <code>?wflow_git_remote</code>),
+click on the hyperlinks in the table below to view the files as they
+were in that past version.
+</p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/xsun1229/fiberseq/blob/6c951ce96bc52bd52c8a7d3bf5ecc7b3b7a68c1d/analysis/fireQTL_genomewide_k0.Rmd" target="_blank">6c951ce</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-12-22
+</td>
+<td>
+Add genome-wide FIRE-QTL results page
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</div>
+</div>
+</div>
+<pre class="r"><code>library(data.table)
+library(ggplot2)
+
+dir_qtl &lt;- &quot;/project/spott/xsun/fiberseq/3.fireQTL/&quot;
+dir_sum &lt;- file.path(dir_qtl, &quot;results/final_scan_k0/summary&quot;)
+
+show_tab &lt;- function(dt, caption, n = 10, dom = &quot;t&quot;) {
+  DT::datatable(dt, rownames = FALSE,
+                caption = htmltools::tags$caption(style = &#39;caption-side: left; text-align: left; color:black;  font-size:150% ;&#39;, caption),
+                options = list(pageLength = n, dom = dom, ordering = dom != &quot;t&quot;))
+}
+col_window &lt;- c(&quot;SNPs in peak&quot; = &quot;#257de0&quot;, &quot;SNPs within 2 kb&quot; = &quot;#f47230&quot;)
+
+res  &lt;- readRDS(file.path(dir_sum, &quot;final_scan_all.rds&quot;))
+main &lt;- res$main
+peak &lt;- res$peak
+main[, window := fifelse(window_kb == 0, &quot;SNPs in peak&quot;, &quot;SNPs within 2 kb&quot;)]</code></pre>
+<div id="setup" class="section level1">
+<h1>1. Setup</h1>
+<ul>
+<li><strong>Model:</strong> beta-binomial likelihood-ratio test with the
+multi-start fitter (<a href="fireQTL_inflation_wald_vs_lrt.html">why the
+LRT</a>), no PC covariates (<a href="fireQTL_PC_selection.html">why k =
+0</a>).</li>
+<li><strong>Two windows</strong>, from the same fits: SNPs inside the
+peak, and SNPs within 2 kb of the peak edges.</li>
+<li><strong>Peaks:</strong> all 193,577 testable FIRE peaks on the 22
+autosomes (including chr14), 27 YRI LCLs.</li>
+<li><strong>Peak-level p-value:</strong> the smallest SNP p-value in the
+window, calibrated by permuting FIRE and read counts together across
+samples. Each peak gets 20 permutations, continuing to 100 and then
+1,000 for peaks that still look promising; p-values come from the beta
+approximation (as in FastQTL) once a peak has at least 100
+permutations.</li>
+<li><strong>FIRE-QTL peaks:</strong> Storey q &lt; 0.10, computed
+genome-wide for each window.</li>
+</ul>
+<p>Scripts and results:
+<code>/project/spott/xsun/fiberseq/3.fireQTL/</code> (scripts 12, 13,
+16, 17)</p>
+</div>
+<div id="result" class="section level1">
+<h1>2. Result</h1>
+<pre class="r"><code>disc &lt;- fread(file.path(dir_sum, &quot;discoveries_by_window.tsv&quot;))
+disc[, window := fifelse(window_kb == 0, &quot;SNPs in peak&quot;, &quot;SNPs within 2 kb&quot;)]
+show_tab(disc[, .(Window = window, `Peaks tested` = format(peaks_tested, big.mark = &quot;,&quot;),
+                  `q &lt; 0.05` = q0.05, `q &lt; 0.10` = q0.10,
+                  `Largest p-value at q &lt; 0.10` = signif(max_perm_p_at_q0.10, 2))],
+         &quot;FIRE-QTL peaks, genome-wide&quot;)</code></pre>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-55d484e2ce688c3024c2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-55d484e2ce688c3024c2">{"x":{"filter":"none","vertical":false,"caption":"<caption style=\"caption-side: left; text-align: left; color:black;  font-size:150% ;\">FIRE-QTL peaks, genome-wide<\/caption>","data":[["SNPs in peak","SNPs within 2 kb"],[" 83,658","181,038"],[271,34],[440,57],[0.00052,3e-05]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Window<\/th>\n      <th>Peaks tested<\/th>\n      <th>q &lt; 0.05<\/th>\n      <th>q &lt; 0.10<\/th>\n      <th>Largest p-value at q &lt; 0.10<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","ordering":false,"columnDefs":[{"className":"dt-right","targets":[2,3,4]}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<pre class="r"><code>bychr &lt;- main[!is.na(q), .(hits = sum(q &lt; 0.10)), by = .(chr, window)]
+bychr[, chr := factor(chr, levels = paste0(&quot;chr&quot;, 1:22))]
+ggplot(bychr, aes(chr, hits, fill = window)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75, colour = &quot;white&quot;, linewidth = 0.3) +
+  scale_fill_manual(values = col_window, name = NULL) +
+  scale_x_discrete(labels = function(x) sub(&quot;chr&quot;, &quot;&quot;, x)) +
+  labs(x = &quot;Chromosome&quot;, y = &quot;FIRE-QTL peaks (q &lt; 0.10)&quot;) +
+  theme_bw(base_size = 12) +
+  theme(legend.position = &quot;bottom&quot;, panel.grid.major.x = element_blank(), panel.grid.minor = element_blank())</code></pre>
+<p><img src="figure/fireQTL_genomewide_k0.Rmd/unnamed-chunk-3-1.png" alt="" width="960" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>hits &lt;- main[!is.na(q) &amp; q &lt; 0.10]
+show_tab(hits[order(window, q), .(Window = window, Peak = peak_ID, `Lead SNP` = lead_SNPID,
+                                  `Distance to peak (bp)` = lead_dist,
+                                  `SNPs tested` = n_snps_tested,
+                                  `Effect (logit)` = round(lead_beta, 2),
+                                  `Nominal p` = signif(nominal_min_p, 2),
+                                  `Peak-level p` = signif(perm_p, 2), q = signif(q, 2))],
+         &quot;FIRE-QTL peaks at q &lt; 0.10 (searchable)&quot;, n = 10, dom = &quot;ftip&quot;)</code></pre>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-0c375f72d786c94bb27a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0c375f72d786c94bb27a">{"x":{"filter":"none","vertical":false,"caption":"<caption style=\"caption-side: left; text-align: left; color:black;  font-size:150% ;\">FIRE-QTL peaks at q &lt; 0.10 (searchable)<\/caption>","data":[["SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs in peak","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb","SNPs within 2 kb"],["chr5_55421001_55421578","chr13_49620165_49620518","chr1_119674885_119675083","chr10_30751957_30752154","chr17_39872791_39872966","chr2_19545593_19545801","chr3_102235781_102235958","chr3_125990272_125990950","chr5_143119299_143120120","chr6_38099289_38099586","chr2_227882232_227882425","chr5_6837625_6837791","chr2_212991210_212991476","chr2_215205874_215206081","chr8_70015402_70015697","chr20_43788027_43788261","chr7_36692494_36692910","chr21_46184398_46185224","chr1_19787123_19787259","chr4_9659799_9659999","chr8_103124970_103125170","chr15_62027010_62027547","chr1_116551529_116551700","chr1_39776144_39776688","chr7_70829228_70829441","chr13_44648909_44649431","chr6_56370919_56371172","chr6_151385297_151385509","chr4_122914412_122914611","chr5_101346993_101347189","chr12_122104891_122105148","chr10_133396762_133396931","chr11_45280535_45280768","chr10_60035997_60036310","chr11_65266316_65266485","chr17_51535947_51536112","chr17_67221171_67221339","chr2_55301345_55301597","chr22_37283443_37283735","chr5_59724607_59724785","chr5_177291201_177291485","chr6_85557093_85557286","chr3_156582576_156583138","chr1_153928350_153928634","chr19_46513539_46513736","chr2_181790135_181790375","chr19_51576921_51577210","chr20_51326335_51326513","chr3_98334086_98334294","chr6_35583910_35584120","chr7_155299867_155300108","chr14_33856795_33856979","chr19_46616532_46617306","chr2_191571165_191571721","chr1_89276756_89276996","chr17_45501466_45501656","chr18_58063984_58064208","chr9_124133795_124134033","chr10_102669881_102670072","chr17_17184993_17185255","chr6_159720720_159720966","chr8_13655161_13655348","chr5_87103721_87103954","chr6_42503988_42504286","chr11_132028730_132028926","chr17_60469785_60470052","chr18_31681281_31681584","chr1_182608571_182608852","chr19_50468951_50469083","chr7_108596688_108596838","chr22_47918394_47918876","chr5_151239331_151239539","chr18_76928251_76928748","chr2_15378607_15378837","chr5_125005429_125005651","chr6_133568971_133569175","chr9_84597209_84597518","chr6_96795552_96795810","chr3_124768892_124769102","chr6_6943485_6943622","chr9_97238290_97238560","chr11_128738865_128739292","chr1_112046729_112046926","chr14_54722838_54723086","chr4_48277131_48277395","chr5_169806849_169807159","chr1_205823299_205823740","chr10_5354163_5354378","chr6_160791479_160792190","chr7_22550322_22550499","chr1_212873540_212873924","chr1_244010275_244010495","chr12_27307375_27307583","chr3_122669325_122669642","chr5_14251110_14251440","chr3_72688185_72688440","chr17_48180894_48181115","chr10_78215669_78215930","chr10_104043266_104043508","chr18_6269999_6270248","chr2_239344649_239344816","chr20_38790522_38790732","chr3_29353900_29354129","chr21_45556099_45556334","chr2_170408491_170408792","chr8_58534917_58535112","chr1_14668060_14668245","chr10_86139158_86139308","chr2_145750699_145750987","chr5_138601503_138601984","chr12_43111597_43111844","chr2_126637503_126637686","chr3_195895038_195895491","chr10_110557111_110557302","chr17_6800523_6800696","chr20_44683606_44683844","chr2_209696885_209697641","chr11_117807568_117807753","chr12_630002_630936","chr19_888527_888810","chr19_7004434_7004613","chr19_48838815_48838998","chr2_152558761_152559046","chr3_14124204_14124492","chr3_46442665_46442876","chr7_44768141_44768703","chr7_155677029_155677332","chr8_37490029_37490216","chr8_78723561_78724094","chr1_1291905_1292138","chr14_35369945_35370171","chr4_1351908_1352129","chr9_111887095_111887301","chr6_35499755_35499860","chr3_191382674_191383000","chr17_16886661_16886904","chr9_27489129_27489455","chr5_178074683_178074895","chr13_20489281_20489492","chr10_99982768_99983068","chr15_75091857_75092216","chr14_103910389_103910610","chr22_37580005_37580465","chr2_33706385_33706608","chr4_138919223_138919406","chr1_206658564_206658746","chr4_85556409_85556639","chr15_51620681_51620945","chr2_69163117_69163441","chr15_88468283_88468434","chr3_196189491_196189861","chr11_62324982_62325216","chr6_14943213_14943485","chr1_15823767_15823960","chr1_167542307_167542640","chr14_87998456_87998674","chr19_48190456_48190741","chr5_151298156_151298358","chr13_49532996_49533216","chr3_58052380_58052676","chr11_112211593_112211855","chr5_84260999_84261294","chr7_95684165_95684355","chr7_70761803_70762404","chr3_156957797_156958036","chr5_131283112_131283618","chr6_24415800_24416084","chr8_47893925_47894285","chr3_192077373_192077531","chr14_51295035_51295282","chr14_106872613_106872866","chr17_47843135_47843346","chr17_49242767_49243123","chr21_44157061_44157252","chr3_63557916_63558268","chr17_67855605_67856154","chr2_198296771_198296956","chr20_35145153_35145404","chr8_74454078_74454343","chr6_52557821_52558182","chr2_107627326_107627448","chr4_26061349_26061540","chr14_21902691_21902866","chr7_37350035_37350480","chr1_160884740_160884936","chr15_39353521_39353712","chr17_58577674_58577916","chr6_4153467_4154016","chr9_31211022_31211516","chr5_111686036_111686255","chr7_1545592_1545703","chr1_244339231_244339555","chr22_42529002_42529587","chr4_138014989_138015198","chr9_20573033_20573396","chr5_152349792_152349950","chr7_23697057_23697241","chr11_127640857_127641139","chr1_116506162_116506458","chr6_25403214_25403444","chr7_98168663_98168854","chr1_10173513_10173915","chr1_89085903_89086084","chr20_47205706_47206028","chr10_63872400_63872602","chr5_123438940_123439210","chr7_135661268_135661438","chr2_86372982_86373137","chr5_119031073_119031654","chr1_9864250_9864840","chr10_80924419_80924608","chr18_36424828_36424973","chr2_179247809_179247954","chr7_137986710_137987028","chr1_38996580_38996820","chr16_87860571_87860849","chr7_112866455_112866784","chr20_48489665_48489864","chr9_128192824_128193110","chr6_37558255_37558520","chr11_47317457_47317745","chr14_22460551_22460804","chr8_73679959_73680131","chr8_127973842_127974292","chr10_46228633_46228826","chr7_95421490_95421708","chr9_31146879_31147088","chr12_108856471_108857096","chr1_23013810_23014044","chr1_162721535_162721796","chr1_181398609_181398891","chr1_182069058_182069232","chr1_241838860_241839272","chr10_71812035_71812223","chr11_112795261_112795470","chr11_123822133_123822335","chr12_13362314_13362538","chr12_54959607_54960039","chr14_39229150_39229532","chr14_40123005_40123599","chr14_54325974_54326211","chr14_56294221_56294399","chr18_3998838_3999024","chr19_10639773_10640192","chr19_20278472_20278664","chr2_223020090_223020681","chr2_239273654_239273804","chr22_41747469_41747729","chr3_38003428_38003618","chr4_39568833_39569078","chr4_105632095_105632308","chr6_10964717_10965006","chr6_52546001_52546526","chr6_74742907_74743105","chr7_76613905_76614113","chr8_142728939_142729091","chr9_24844327_24844486","chr9_97109297_97109511","chr9_105318675_105318957","chr9_122389791_122390119","chr3_98240231_98240470","chr14_55454608_55454806","chr15_57153299_57153566","chr22_38176231_38176690","chr1_78044805_78045017","chr19_8487083_8487803","chr4_143980875_143981063","chr10_15084553_15084790","chr17_35244317_35244826","chr3_59488837_59489086","chr3_65837239_65837383","chr20_6074287_6074488","chr10_79823449_79823748","chr4_15654660_15655790","chr4_67632528_67632807","chr15_62046137_62046361","chr17_32832157_32832428","chr6_13873850_13874079","chr11_94603128_94603346","chr8_11746422_11746608","chr20_37615913_37616110","chr13_24605916_24606138","chr4_131613863_131614155","chr1_158527298_158527487","chr4_48193549_48193802","chr4_114108834_114109133","chr9_137482038_137482451","chr16_89319967_89320539","chr3_38961068_38961252","chr15_49471720_49472127","chr1_153490726_153491060","chr15_40398276_40398896","chr20_5131503_5131788","chr8_61126013_61126470","chr22_17303926_17304208","chr9_31146567_31146772","chr1_159821600_159821775","chr14_61780161_61780470","chr2_18178856_18179018","chr3_33884320_33884480","chr1_248184093_248184236","chr2_108452458_108452793","chr15_58748424_58750150","chr19_52993535_52993823","chr1_6891903_6892136","chr15_80711183_80711500","chr20_44750551_44750708","chr6_20270882_20271079","chr6_87628571_87628760","chr9_129268737_129268926","chr2_173347877_173348174","chr8_28169277_28169590","chr8_53195672_53195957","chr22_22201204_22201438","chr12_58176381_58176559","chr1_220717771_220718464","chr8_127188899_127189247","chr6_166752166_166752448","chr6_43386605_43386796","chr3_87949578_87950134","chr17_43509535_43509740","chr17_48513225_48513437","chr2_230899930_230900086","chr17_27529403_27529578","chr19_16895993_16896450","chr22_41475800_41476763","chr9_92740532_92741000","chr12_75774228_75774572","chr19_49537877_49538319","chr6_88177905_88178485","chr1_185406744_185407000","chr15_85489887_85490392","chr22_36221871_36222064","chr6_5175692_5175928","chr1_67261797_67261983","chr12_40907056_40907561","chr15_85475065_85475696","chr17_50277145_50277321","chr2_102726686_102726846","chr6_99823609_99823779","chr1_46420127_46420422","chr1_229325939_229326138","chr3_152196853_152197107","chr8_128050696_128051069","chr17_28554634_28554806","chr20_59751163_59751370","chr1_31535922_31536191","chr12_51171945_51172178","chr17_29216289_29216710","chr18_36534133_36534424","chr2_98025616_98025776","chr6_151325400_151325606","chr16_85057361_85057524","chr16_31974347_31974492","chr19_46579675_46579848","chr7_23444056_23444299","chr1_160877267_160877472","chr10_122879245_122880268","chr16_87380567_87380831","chr17_27346525_27346710","chr9_100066581_100066838","chr11_128342882_128343206","chr20_39880977_39881215","chr5_132689945_132690534","chr4_47485809_47485931","chr8_35897843_35898190","chr4_101960470_101960792","chr1_11749201_11749450","chr5_36074827_36075069","chr11_35387683_35387873","chr2_107409735_107409890","chr16_11624267_11624572","chr12_45577265_45577551","chr12_92432672_92433208","chr16_12613200_12614041","chr20_47705279_47705509","chr17_45132939_45133127","chr1_149975699_149976094","chr1_27886499_27886696","chr13_52343385_52343575","chr16_68194385_68194619","chr2_158848401_158848668","chr4_83084189_83084415","chr5_131423208_131423385","chr8_101636893_101637127","chr12_84497921_84498088","chr6_2976160_2976392","chr4_156816979_156817185","chr6_159913857_159914186","chr10_72326619_72326917","chr6_169112816_169113177","chr22_24629167_24629381","chr9_131781018_131781342","chr12_32302295_32302523","chr7_130294256_130294730","chr3_75176974_75177258","chr8_133531637_133532122","chr17_55652159_55652815","chr7_39742291_39742550","chr7_24718815_24719702","chr5_88818391_88818757","chr5_40675945_40676294","chr18_74248647_74248933","chr12_131851313_131851731","chr13_23460317_23460696","chr2_208064749_208065007","chr22_18096821_18097199","chr4_99029127_99029338","chr3_15768883_15769253","chr13_44523529_44523944","chr18_45161892_45162184","chr19_9312155_9312343","chr14_76863739_76864764","chr1_182527838_182527938","chr10_110254585_110254790","chr7_87116434_87116632","chr8_95093873_95094306","chr20_63010255_63010994","chr12_27961290_27961332","chr12_94487735_94487958","chr6_53245019_53245354","chr3_16142384_16142626","chr5_131795377_131795604","chr14_50736930_50737402","chr3_42601992_42602165","chr5_125152144_125152532","chr1_201014903_201015194","chr11_69261606_69261893","chr20_51437615_51437855","chr3_50242471_50242715","chr3_142041033_142041599","chr18_54129502_54129767","chr4_145732915_145733228","chr1_66732831_66733090","chr12_10557373_10557642","chr12_111331233_111331456","chr9_129790413_129790614","chr6_91485140_91485338","chr4_38178583_38178932","chr10_61607435_61607589","chr5_55421001_55421578","chr2_227882232_227882425","chr3_102235781_102235958","chr1_119674885_119675083","chr13_49620165_49620518","chr17_39872791_39872966","chr6_38099289_38099586","chr5_143119299_143120120","chr2_19545593_19545801","chr2_212991210_212991476","chr21_45556099_45556334","chr3_139202394_139202899","chr15_62027010_62027547","chr10_30751957_30752154","chr20_43788027_43788261","chr5_6837625_6837791","chr1_39776144_39776688","chr1_116551529_116551700","chr10_133396762_133396931","chr13_44648909_44649431","chr4_9659799_9659999","chr6_151385297_151385509","chr7_36692494_36692910","chr7_70829228_70829441","chr6_35583910_35584120","chr6_136216118_136216244","chr7_141919223_141919451","chr8_70015402_70015697","chr3_125990272_125990950","chr12_122104891_122105148","chr4_109439297_109439575","chr5_177291201_177291485","chr11_65266316_65266485","chr17_51535947_51536112","chr20_51326335_51326513","chr1_153928350_153928634","chr3_63557916_63558268","chr1_205823299_205823740","chr11_76733964_76734160","chr5_101346993_101347189","chr2_129936440_129936636","chr1_89276756_89276996","chr11_125355219_125355463","chr17_6800523_6800696","chr17_16886661_16886904","chr17_42908121_42908280","chr18_76928251_76928748","chr11_45280535_45280768","chr14_33856795_33856979","chr17_21140006_21140431","chr5_59724607_59724785","chr2_55301345_55301597","chr4_143980875_143981063","chr17_45501466_45501656","chr19_48838815_48838998","chr5_151239331_151239539","chr10_104043266_104043508"],["rs170738","rs9535274","rs839605","rs10826861","rs12936231","rs58241593","rs67733349","rs12636284","rs3776303","rs10456458","rs7579859","rs275470","rs7603237","rs6713848","rs410015","rs59769368","rs6947907","rs78897629","rs115415826","rs149050104","rs6990544","rs12442448","rs12086220","rs1810488","rs10245302","rs78689617","rs6899968","rs3900024","rs12513181","rs114081641","rs140201625","rs56100240","rs58355417","rs10761442","rs554122","rs6504732","rs28522034","rs2589117","rs1041894","rs56763295","rs6886255","rs73481382","rs1510273","rs10127484","rs8105338","rs9808113","rs1551160","rs4809833","rs4061832","rs77715420","rs12111603","rs58253585","rs11666367","rs6745356","rs56069047","rs149575984","rs6566935","rs2807591","rs7094325","rs4283273","rs113600896","rs7826632","rs2624195","rs60099775","rs534770","rs73326470","rs8092508","rs606796","rs73579889","rs76144775","rs5768156","rs72794132","rs9947016","rs763356","rs12517864","rs10046269","rs7046658","rs9386830","rs2291082","rs28495903","rs7856254","rs79002960","rs10857920","rs7148113","rs7693991","rs7708788","rs844004","rs35316643","rs9458036","rs55958309","rs6659996","rs34995539","rs10771335","rs1877377","rs6554849","rs72962594","rs208011","rs73304405","rs12265653","rs78319859","rs62182115","rs2077109","rs13065187","rs3746988","rs4668256","rs7817515","rs12058240","rs4934157","rs16825440","rs11242436","rs7303833","rs12993668","rs6762607","rs7090886","rs74520150","rs6513945","rs114616621","rs57211591","rs34038797","rs2930905","rs8110698","rs16982311","rs6434098","rs2733577","rs6441990","rs1050327","rs79790597","rs11777767","rs2046338","rs112571439","rs2145623","rs76271434","rs10981138","rs73415628","rs9838011","rs4312350","rs895020","rs79591093","rs3764092","rs12777851","rs8034281","rs79415385","rs9607478","rs7585657","rs6832685","rs57165632","rs2128092","rs10519312","rs4375901","rs12101458","rs12163596","rs12281053","rs4574648","rs7537101","rs78534055","rs10220572","rs57930203","rs3926389","rs1046028","rs13321311","rs2518356","rs6884676","rs167679","rs78884453","rs7615304","rs6882151","rs73384221","rs139416994","rs62288757","rs34083057","rs10150001","rs8079715","rs73340354","rs7279372","rs79938111","rs4791046","rs2058055","rs6060266","rs61404868","rs73429522","rs72823069","rs11932616","rs13379346","rs2724014","rs35779394","rs8030000","rs9907509","rs13206876","rs1333610","rs17133596","rs4725207","rs12743791","rs2413698","rs1866527","rs4421438","rs58663632","rs56109020","rs76264344","rs10924104","rs10946772","rs884897","rs9783053","rs11589629","rs7269614","rs12269414","rs7705033","rs75086443","rs6746684","rs73240765","rs1220411","rs57173771","rs114034871","rs13389956","rs11770714","rs4370759","rs7187666","rs74879950","rs7361378","rs7853212","rs6938373","rs4752979","rs10162417","rs57990472","rs13257657","rs1459772","rs7801803","rs1999686","rs59943555","rs61744632","rs2806424","rs112714635","rs72737192","rs6698254","rs11000015","rs178620","rs11826594","rs1379510","rs2256865","rs17109021","rs4989895","rs10142602","rs10144612","rs11081082","rs1560707","rs12463108","rs75408182","rs10166651","rs9611652","rs6781889","rs16995404","rs1447093","rs7753995","rs910244","rs7752050","rs180951174","rs10101294","rs75307090","rs115959962","rs7035065","rs10306172","rs6802852","rs12893917","rs4774911","rs4384","rs6675105","rs12608524","rs2089839","rs12263672","rs11080327","rs7625776","rs1390237","rs6117065","rs10787458","chr4_15655274_G_A","rs354865","rs76298778","rs11080191","rs7759532","rs489591","rs904006","rs6125618","rs943049","rs1397864","rs6672789","rs10517213","rs2892643","rs10116708","rs889574","rs79814974","rs9972429","rs1409367","rs7175153","rs6053134","rs73685734","rs9619047","rs10813478","rs60205880","rs10483746","rs75579810","rs9861156","rs4424545","rs2683797","rs653765","rs112272388","rs7513917","rs7171632","rs6073538","rs12173767","rs9444529","rs7870137","rs60741467","rs2061587","rs16918748","rs2330027","rs878019","rs337180","rs28555160","rs10946186","rs1214761","rs77977378","rs9907507","rs60944926","rs6712634","rs2948542","rs2227368","rs74579624","rs976320","rs1013733","rs34400029","rs6454679","rs9803977","rs1872074","rs5995261","rs6921237","rs2000252","rs61153228","rs7161880","rs6504641","rs3796061","rs4839761","rs4660928","rs237802","rs7622911","rs2720662","rs2286519","rs2426828","rs59903944","rs11169734","rs16964890","rs12970933","rs7570750","rs7757002","rs59082419","rs12597035","rs11083837","rs12540730","rs17387157","rs36212728","rs115951476","rs34691242","rs73505717","rs871506","rs62210149","rs6879672","rs4695237","rs57718380","rs72916176","rs11121820","rs267787","rs7108848","rs181264220","rs112838092","rs7312766","rs61240232","rs12019047","rs4507151","rs9889334","rs142482553","rs6565","rs6561665","rs55757502","rs13431933","rs13142934","rs13360460","rs2211916","rs2611292","rs73347871","rs6844750","rs2024585","rs111635354","rs2343365","rs9624515","rs2987430","rs3844105","rs3807344","rs75689691","rs4637803","rs4383209","rs62453003","rs754554","rs160044","rs6451534","rs12458414","rs10751704","rs73449243","rs6746998","rs468784","rs17028382","rs6442551","rs116043575","rs16978286","rs4804429","rs12889480","rs266511","rs7922679","rs2373387","rs4734299","rs6011530","rs151074922","rs80319782","rs114338873","rs12497461","rs56293510","rs114615734","rs34762478","rs76795299","rs6700289","rs7122786","rs880324","rs79233068","rs75465423","rs1145304","rs58179076","rs485122","rs73252010","rs7301893","rs73635729","rs9351269","rs660282","rs2606098","rs170738","rs10933225","rs67733349","rs612430","rs9535274","rs12936231","rs10456458","rs7709508","rs17760259","rs4233991","rs62214331","rs13069303","rs12591155","rs10826861","rs6124592","rs275470","rs1810488","rs12086220","rs56100240","rs78689617","rs149050104","rs7775640","rs6947416","rs10245302","rs74550485","rs9494474","rs73523902","rs403498","rs12636296","rs140201625","rs6812917","rs6886255","rs554122","rs6504732","rs6021115","rs10127484","rs61673366","rs844004","rs56274763","rs114081641","rs1882608","rs56069047","rs58413592","rs7212842","rs8069610","rs78890897","rs9947016","rs58355417","rs7492881","rs142199452","rs16890137","rs1545121","rs4464516","rs143336225","rs10408888","rs72794132","rs12265653"],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1208,0,1483,0,0,0,752,892,1757,1086,350,1804,0,1760,0,0,0,0,0,0,1098,324,0,1316,768,619,766,65,0,1932,0,0,0,1427,0,1189,0,89,0,1611,0,1695,1005,205,223,0,0,1964,499,818,1373,748,696,1074,0,0],[1,2,3,2,2,4,1,5,3,1,1,2,3,1,4,1,4,3,2,3,2,1,1,5,2,2,1,1,1,1,1,1,1,4,2,1,1,1,5,2,1,1,2,1,2,3,2,2,1,1,5,1,4,2,4,2,2,1,2,3,2,2,2,1,3,3,2,1,1,2,5,3,2,2,1,2,1,1,1,1,1,1,1,1,2,1,2,3,6,2,1,2,1,2,3,2,1,1,2,2,2,3,1,2,2,2,2,1,2,2,1,2,2,2,1,3,2,1,2,4,1,2,1,2,2,3,1,2,1,1,1,2,1,1,2,2,3,2,2,2,3,1,4,2,1,1,2,2,2,2,3,1,2,3,2,2,1,3,2,3,1,1,2,2,1,2,1,2,1,2,7,1,1,2,2,1,1,1,1,1,1,2,2,3,3,1,1,4,6,1,1,1,2,1,1,2,1,2,1,2,1,3,1,3,3,1,1,1,2,3,1,1,1,4,1,1,1,1,5,1,1,1,1,1,1,1,2,2,2,1,2,1,3,1,1,1,2,2,1,1,1,1,3,1,2,5,2,2,3,2,1,2,1,1,2,1,1,2,1,3,4,1,1,7,1,1,3,1,2,1,2,1,1,3,2,3,3,3,1,2,3,3,2,4,2,2,1,3,1,2,2,5,1,1,4,4,1,1,2,1,4,1,3,2,2,1,2,1,1,1,2,1,2,1,1,1,3,1,2,3,1,1,1,1,1,2,2,1,4,2,3,1,5,2,1,2,2,2,1,2,1,1,2,2,1,1,2,1,1,2,1,1,2,1,1,1,1,1,1,1,1,2,2,1,3,2,2,1,1,1,2,2,1,6,15,1,1,2,1,1,1,2,4,1,1,2,1,1,2,2,2,1,3,2,1,3,3,4,2,7,1,1,2,2,1,2,2,1,3,2,1,1,1,1,1,1,1,3,1,2,5,2,1,1,1,4,1,2,1,1,1,2,2,1,4,1,2,1,3,1,9,13,5,16,18,13,14,11,19,26,10,8,8,27,18,17,18,2,10,19,14,8,19,22,10,13,2,24,17,16,4,4,5,6,12,3,16,7,29,14,10,12,6,7,10,17,5,14,20,15,15,7,40,11,13,16,17],[-1.31,-0.96,-2.25,1.77,1.73,1.72,1.35,-1.21,-0.7,-1.05,1.2,-1.05,-1.13,2.83,-1.16,1.6,-1.07,-1.91,1.62,-0.9399999999999999,-1.03,-0.8100000000000001,-1.28,-1.04,-0.83,1.86,1.09,-0.91,-1.13,1.83,2.56,1.99,2.64,1.35,1.4,-1.88,-2.07,-1.21,0.89,-0.92,1.13,1.91,-0.74,-1.44,-1.48,1.41,1.09,-0.95,1.33,-1.17,1.2,1.2,-0.87,1.23,2.26,-1.52,1.71,0.95,-1.19,2.31,-0.79,0.96,-0.76,-1.18,0.92,0.73,0.87,1.4,1.76,2.03,1.49,-1.48,1.15,-0.63,0.77,0.95,0.77,1.06,-0.9399999999999999,1.29,1.4,1.25,2.15,1.28,-0.88,1.61,-1.11,-1.04,0.87,0.77,-0.8,1.06,-2.53,-0.99,0.71,-1.39,-1.23,1.47,1.99,2.24,1.68,0.84,0.99,-1.26,-0.91,0.85,3.3,-1.56,-1.25,1.15,0.9399999999999999,1.43,-0.63,-1.1,1.29,-1.18,-2.09,-1.14,-1.38,3.22,-1.06,1.17,-2.09,-0.61,1.79,-0.87,0.86,-1.78,-0.76,-1.72,-1.41,-1.43,-1.01,2.31,-0.98,-0.91,0.78,1.66,1.24,-1.1,0.62,-0.76,1.12,-1.97,-0.93,-0.93,0.61,-0.98,-1.56,-1.26,2.12,-0.97,-1.28,-1.13,-1.32,1.1,-1.43,-2.79,-0.83,0.6899999999999999,0.86,1.54,0.83,-2.2,0.9,0.91,-0.73,1.41,1.1,-1.09,-1.91,1.54,1.11,1.43,1.2,-0.55,-0.99,0.68,-2,2.01,2.65,-1.16,0.8,1.23,1.38,-1.34,-1.05,0.89,1.25,0.82,-1.55,1.63,-1.47,-1.25,0.89,-0.71,-0.83,1.46,-0.74,-1.14,-0.88,-0.88,-1.2,0.87,-1.18,0.75,1.51,-1.09,-0.61,0.98,-1.18,1.65,1.15,0.88,1.31,-1.39,-0.89,0.96,1.13,0.8100000000000001,0.76,-0.83,1,-0.64,-0.91,-0.82,1.16,-1.04,1.29,-2.38,-0.87,-1.71,0.97,-0.65,0.52,1.74,1.44,0.9399999999999999,1.42,1.78,-1.14,0.6,-0.54,1.09,2.19,1.18,2.32,1.14,-0.98,-1.02,0.96,-0.89,-0.47,-0.88,1.18,3.04,2.06,-2.65,-1.03,-0.79,-0.76,0.78,-0.82,0.75,1.03,-0.92,0.87,1.12,1.04,1.17,1.16,0.71,-1.01,-1.34,0.67,-0.73,-0.82,-0.88,1.13,0.99,-0.87,-1.02,1,0.87,-0.93,-0.72,0.82,0.95,-0.6899999999999999,0.46,-1.24,0.7,-0.67,0.93,-0.85,0.89,1.54,-0.91,-0.68,2.12,-1.12,-1.06,-1.15,-0.91,0.98,1.28,-1.45,2.04,-0.84,-0.7,-0.85,0.9,-0.96,-0.76,1.3,1.16,0.64,-0.87,-0.71,-1.04,1.84,-0.79,-1.58,-0.82,1.53,-1.53,0.8,0.68,-0.83,-0.61,1.16,0.68,0.68,1.22,-0.73,0.84,0.92,-1.54,-0.93,-0.71,-0.9399999999999999,-0.96,0.62,-0.47,1.55,-0.66,1.47,0.63,1.49,-0.68,1.36,-0.92,-0.86,0.61,-1.36,1.53,-0.6,-1.37,-1.34,1,0.76,-0.73,0.6,-0.96,1.26,0.7,1.06,-0.72,0.96,1.21,1.15,1.02,1.18,-1.55,0.85,1.63,-1.39,1.94,0.91,-0.98,1.61,1.02,-1.18,-0.59,-0.55,-1.2,1.71,1.48,1.1,1.17,1.14,-0.62,0.9399999999999999,-1.13,1.09,1.2,-0.89,1.16,0.95,-0.61,0.66,1.14,-0.77,-0.87,-1.1,-1.15,0.74,0.66,-0.8,1.12,0.89,0.58,-0.64,-0.93,0.86,-0.77,-1.2,-1.35,-2.04,1.16,-0.89,-0.9,1.48,-1.53,0.49,-1.38,0.89,1.1,1.33,-1.02,1.14,-0.99,-0.84,-0.58,0.6899999999999999,-1.03,-0.82,-0.92,0.79,0.67,-1.31,1.2,1.35,-2.25,-0.96,1.73,-1.05,-0.7,1.72,-1.13,-1.36,0.9,-0.8100000000000001,1.77,1.6,-1.05,-1.04,-1.28,1.99,1.86,-0.9399999999999999,-0.91,-1.07,-0.83,-1.17,1.96,1.41,-1.16,-1.21,2.56,-1.3,1.13,1.4,-1.88,-0.95,-1.44,1.17,-1.11,-1.22,1.83,-1.62,2.26,0.83,-1.2,-0.98,1.54,1.15,2.64,1.2,2.57,-0.92,-1.21,0.77,-1.52,1.05,-1.48,1.99],[1.6e-11,8.3e-09,1.1e-08,2.6e-09,1.4e-09,5.9e-09,8.5e-09,1.1e-08,4.6e-09,3.8e-09,4.8e-08,1.9e-08,2e-08,9.1e-05,1.9e-07,1.5e-07,1.3e-06,1.1e-07,5.9e-06,9.399999999999999e-08,2.1e-07,6.4e-08,1.6e-07,1.5e-07,3.4e-07,2.3e-07,1.7e-07,3e-07,1.1e-06,3.3e-07,4.6e-07,7.4e-07,1e-06,2.7e-06,8.1e-07,2.4e-07,2.4e-07,7.4e-07,9.5e-07,1.5e-06,7.9e-07,0.00016,1.2e-06,1.2e-05,6.7e-07,2.7e-06,3.4e-06,9.7e-07,1.1e-06,9.599999999999999e-07,1.6e-06,1.7e-06,2.8e-06,2e-06,1.4e-06,4.1e-07,3.8e-07,3e-06,3.7e-06,6.799999999999999e-07,2.1e-06,1.5e-06,7.6e-07,2.2e-06,3e-06,4.4e-06,2e-06,9.900000000000001e-07,3.4e-05,7.700000000000001e-06,1.7e-06,1.3e-06,1.9e-06,1e-05,1.9e-06,1.4e-06,4.7e-06,4.2e-06,5.5e-06,1.2e-05,8.3e-06,2.9e-06,2.3e-05,7.700000000000001e-06,4.7e-06,8e-06,2.5e-06,1e-06,4.8e-07,2.7e-06,5.8e-06,2.2e-06,2.9e-05,2.6e-06,7.4e-06,5.6e-06,1.3e-05,1.1e-05,1.3e-06,0.00013,0.00031,2.9e-06,4.1e-06,8.600000000000001e-06,2.2e-06,6.4e-06,0.00021,3.4e-05,2.8e-06,5.2e-06,1.1e-05,1.2e-05,5.9e-06,1e-05,6.3e-05,6.7e-06,7.5e-06,1.2e-05,7.4e-06,3e-05,7e-06,1.8e-05,1.4e-05,4.2e-06,1.2e-06,4e-05,8.1e-06,2.5e-06,1.3e-05,5.5e-05,1.6e-05,2.9e-05,2.2e-05,8.4e-05,2.9e-06,2e-05,5.3e-06,2.4e-05,3.9e-06,6.999999999999999e-05,2.3e-05,1.9e-05,4.1e-06,5.1e-05,2.5e-05,1e-05,4.9e-05,1.1e-05,9.1e-05,9.7e-06,2.4e-05,8.3e-05,1.5e-05,1.5e-05,6.9e-06,2.9e-05,4.2e-05,8.5e-06,1.3e-05,3.4e-05,6.1e-05,4.4e-06,2.3e-05,2.1e-05,5.4e-05,2e-05,1.3e-05,1.9e-05,0.00018,2.1e-05,7.4e-06,0.00013,4e-05,6.600000000000001e-05,8.000000000000001e-05,3.7e-05,2e-05,8.6e-05,5.3e-06,0.0001,0.00018,6.7e-06,2.6e-05,1.6e-05,4e-05,3.8e-05,7.9e-05,4.4e-06,3.3e-05,4e-05,8.2e-05,8.7e-05,3.4e-06,3.1e-05,0.00012,2.5e-05,4.8e-05,2.8e-05,4.9e-05,3.6e-05,3.4e-05,5.1e-05,6.1e-05,1.6e-05,9.500000000000001e-06,4.7e-05,0.00013,6.7e-05,5.4e-05,5.4e-05,7.7e-05,8.8e-05,9.300000000000001e-06,1.2e-05,0.00011,3.8e-05,0.0001,4.3e-05,2e-05,6.999999999999999e-05,7.2e-05,5e-05,6.4e-05,5.6e-05,4.5e-05,0.00012,1.1e-05,1.4e-05,2.7e-05,2.4e-05,0.00012,1.5e-05,2.5e-05,6e-05,0.00011,3.9e-05,2.5e-05,5.4e-05,0.00015,5.1e-05,6.9e-05,8.8e-05,3.5e-05,9.6e-05,0.00022,5.7e-05,0.001,2e-05,6.9e-05,8.8e-05,2.8e-05,2.6e-05,4.6e-05,0.0001,2.8e-05,0.00018,0.011,7e-06,4.8e-05,6.3e-05,2.6e-05,3.8e-05,7.9e-05,6e-06,8.3e-05,0.00011,1.3e-05,7.499999999999999e-05,4.9e-05,0.00013,0.00013,4.8e-05,7.499999999999999e-05,3.2e-05,0.0001,5.1e-05,5.7e-05,3.5e-05,0.00014,6.1e-05,4.6e-05,1.2e-05,4.1e-05,4.7e-05,2.6e-05,4.3e-05,0.00013,2e-05,0.00013,0.00014,4.7e-05,5e-05,4.8e-05,0.00012,5.9e-05,0.00015,3.5e-05,8.1e-05,6.2e-05,0.00013,9.6e-05,9.500000000000001e-05,3.3e-05,0.00012,3.3e-05,0.00044,8.899999999999999e-05,0.00013,0.00014,7.3e-05,9.2e-05,6.600000000000001e-05,9.000000000000001e-05,0.00017,0.00018,0.00014,2.3e-05,8.8e-05,5.5e-05,7.499999999999999e-05,0.00051,8.3e-05,9.500000000000001e-05,0.00014,0.00013,5.7e-05,0.00019,0.00016,0.00023,3.4e-05,6.999999999999999e-05,0.00023,7.499999999999999e-05,8.6e-05,0.00026,0.00013,0.00014,9.8e-05,0.00013,5.9e-05,0.00024,0.00029,3.6e-05,0.00018,0.00027,0.00015,0.00032,9.899999999999999e-05,0.00044,0.00025,0.00022,0.00012,0.00014,0.00014,5.2e-05,0.00011,0.0002,0.00034,0.00016,0.0004,0.00013,6.999999999999999e-05,0.00032,0.00025,0.00024,0.00041,0.0002,9.500000000000001e-05,0.00014,0.0003,0.0003,0.00026,0.00017,5.6e-05,1.4e-05,0.0003,0.002,0.00013,0.00022,0.00027,0.00011,0.00028,4.2e-05,0.0002,6.999999999999999e-05,4.9e-05,0.00016,0.00023,0.00027,0.00067,0.00014,0.00032,4.3e-05,0.0002,0.00033,0.00015,0.0001,6.1e-05,7.6e-05,0.00014,0.00024,0.00013,4.7e-05,0.00016,0.00021,0.00016,0.00023,0.00023,6.499999999999999e-05,0.00032,0.00021,0.00022,0.00021,0.00019,0.00019,0.00026,0.00022,6.8e-05,0.00044,0.00024,0.00021,0.00021,0.0004,0.00024,0.00027,8.3e-05,0.0003,0.00012,0.00034,0.00028,0.00042,0.00027,8.899999999999999e-05,0.00031,0.00024,0.00022,0.00024,0.00022,0.00012,0.0003,1.6e-11,8.599999999999999e-09,8.5e-09,1.1e-08,8.3e-09,1.4e-09,3.8e-09,4.6e-09,5.9e-09,2e-08,1.1e-06,1.6e-06,6.4e-08,2.6e-09,1.5e-07,1.9e-08,1.5e-07,1.6e-07,7.4e-07,2.3e-07,9.399999999999999e-08,3e-07,1.3e-06,3.4e-07,9.599999999999999e-07,3.4e-07,0.00027,1.9e-07,1.1e-08,4.6e-07,2.3e-06,7.9e-07,8.1e-07,2.4e-07,9.2e-07,1.2e-05,8.8e-07,2.5e-06,9.2e-08,3.3e-07,4e-07,1.4e-06,1.2e-06,8.899999999999999e-06,2.8e-06,9.5e-07,1.9e-06,1e-06,1.7e-06,3.5e-06,1.5e-06,7.4e-07,5.1e-07,4.1e-07,2.4e-06,1.3e-06,1.3e-06],[8.5e-11,4.6e-09,2.2e-08,3.5e-08,2.8e-08,1.8e-08,3.5e-08,4.8e-08,4.2e-08,4.4e-08,6.5e-08,8.7e-08,1.2e-07,1.3e-07,1.2e-07,1.6e-07,1.7e-07,2.4e-07,3.2e-07,3e-07,3.1e-07,3.9e-07,4.2e-07,7.3e-07,7.1e-07,9.900000000000001e-07,1.1e-06,1.1e-06,1.3e-06,1.3e-06,1.4e-06,1.6e-06,2.1e-06,2.6e-06,2.5e-06,2.7e-06,2.5e-06,2.4e-06,2.8e-06,2.7e-06,2.9e-06,2.8e-06,3e-06,3e-06,3.2e-06,3.3e-06,3.5e-06,3.5e-06,3.8e-06,4e-06,4.2e-06,4.5e-06,4.5e-06,4.4e-06,5.1e-06,5.2e-06,5.6e-06,5.5e-06,5.9e-06,6.1e-06,6.4e-06,6.8e-06,7.1e-06,7.2e-06,8.3e-06,8.1e-06,8.5e-06,9.099999999999999e-06,9.300000000000001e-06,9.2e-06,9.500000000000001e-06,9.9e-06,1.1e-05,1.1e-05,1.1e-05,1.1e-05,1.1e-05,1.2e-05,1.2e-05,1.2e-05,1.3e-05,1.3e-05,1.4e-05,1.4e-05,1.4e-05,1.4e-05,1.5e-05,1.5e-05,1.4e-05,1.5e-05,1.6e-05,1.6e-05,1.6e-05,1.6e-05,1.7e-05,1.7e-05,1.7e-05,1.8e-05,1.9e-05,2.1e-05,2.1e-05,2.1e-05,2.1e-05,2.2e-05,2.3e-05,2.3e-05,2.3e-05,2.4e-05,2.5e-05,2.4e-05,2.5e-05,2.5e-05,2.5e-05,2.6e-05,2.6e-05,2.6e-05,2.7e-05,2.9e-05,3e-05,2.9e-05,2.9e-05,3e-05,3e-05,3e-05,3e-05,2.9e-05,3e-05,2.8e-05,2.8e-05,3.2e-05,3.2e-05,3.2e-05,3.2e-05,3.3e-05,3.3e-05,3.4e-05,3.4e-05,3.5e-05,3.7e-05,3.8e-05,3.8e-05,3.8e-05,3.9e-05,4e-05,4e-05,4e-05,4.1e-05,4.1e-05,4.2e-05,4.3e-05,4.3e-05,4.6e-05,4.6e-05,4.7e-05,4.8e-05,4.9e-05,4.8e-05,4.9e-05,5.1e-05,5.2e-05,5.4e-05,5.4e-05,5.4e-05,5.4e-05,5.5e-05,5.5e-05,5.7e-05,5.7e-05,5.7e-05,5.9e-05,6.1e-05,6.1e-05,6e-05,6.1e-05,6.1e-05,6.1e-05,6.2e-05,6.2e-05,6.2e-05,6.4e-05,6.499999999999999e-05,6.600000000000001e-05,6.9e-05,6.999999999999999e-05,7.2e-05,7.2e-05,7.1e-05,7.2e-05,7.1e-05,7.3e-05,7.499999999999999e-05,7.499999999999999e-05,7.7e-05,7.7e-05,7.7e-05,7.9e-05,8.000000000000001e-05,8.1e-05,8.3e-05,8.500000000000001e-05,8.500000000000001e-05,8.6e-05,8.7e-05,8.899999999999999e-05,9.000000000000001e-05,9.000000000000001e-05,9.399999999999999e-05,9.500000000000001e-05,9.8e-05,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.00011,0.00011,0.00011,0.00011,0.00011,0.00011,0.00012,0.00012,0.00012,0.00012,0.00013,0.00013,0.00013,0.00013,0.00013,0.00014,0.00014,0.00014,0.00012,0.00013,0.00014,0.00013,0.00013,0.00013,0.00014,0.00014,0.00013,0.00013,0.00013,0.00013,0.00014,0.00013,0.00013,0.00012,0.00014,0.00012,0.00013,0.00014,0.00013,0.00014,0.00013,0.00013,0.00015,0.00015,0.00015,0.00015,0.00015,0.00015,0.00015,0.00016,0.00016,0.00016,0.00016,0.00017,0.00017,0.00017,0.00017,0.00017,0.00017,0.00017,0.00018,0.00018,0.00018,0.00018,0.00018,0.00019,0.00019,0.00019,0.00019,0.00019,0.00019,0.00019,0.0002,0.0002,0.0002,0.0002,0.0002,0.0002,0.00021,0.00021,0.00021,0.00021,0.00022,0.00022,0.00022,0.00022,0.00022,0.00023,0.00023,0.00022,0.00023,0.00023,0.00023,0.00023,0.00023,0.00023,0.00024,0.00024,0.00024,0.00024,0.00024,0.00025,0.00025,0.00025,0.00025,0.00026,0.00026,0.00026,0.00026,0.00026,0.00026,0.00026,0.00027,0.00027,0.00027,0.00027,0.00027,0.00027,0.00027,0.00027,0.00027,0.00027,0.00028,0.00028,0.00028,0.00028,0.00029,0.00029,0.0003,0.0003,0.0003,0.0003,0.0003,0.0003,0.0003,0.0003,0.0003,0.00031,0.00032,0.00032,0.00032,0.00032,0.00032,0.00032,0.00032,0.00032,0.00033,0.00033,0.00033,0.00034,0.00034,0.00034,0.00034,0.00034,0.00035,0.00035,0.00035,0.00035,0.00035,0.00036,0.00036,0.00036,0.00037,0.00037,0.00038,0.00038,0.00038,0.00038,0.00039,0.0004,0.0004,0.00041,0.00041,0.00041,0.00041,0.00041,0.00042,0.00042,0.00042,0.00042,0.00042,0.00043,0.00043,0.00043,0.00043,0.00044,0.00044,0.00044,0.00044,0.00044,0.00045,0.00045,0.00045,0.00045,0.00045,0.00046,0.00046,0.00046,0.00046,0.00046,0.00046,0.00047,0.00047,0.00047,0.00048,0.00048,0.00048,0.00048,0.00049,0.00049,0.00049,0.00049,0.00049,0.0005,0.0005,0.0005,0.0005,0.00051,0.00051,0.00052,0.00052,0.00053,2.4e-09,6.5e-08,9.6e-08,1.4e-07,2.7e-07,2.7e-07,3.5e-07,4.3e-07,7.4e-07,1.3e-06,1.2e-06,1.1e-06,1.4e-06,1.7e-06,1.9e-06,1.9e-06,3.4e-06,3.1e-06,3.3e-06,2.7e-06,3.2e-06,2.9e-06,2.7e-06,2.6e-06,4.3e-06,4e-06,4.3e-06,4.9e-06,5.5e-06,6e-06,6.6e-06,7.2e-06,7.4e-06,8.399999999999999e-06,1.1e-05,1.2e-05,1.2e-05,1.3e-05,1.4e-05,1.3e-05,1.5e-05,1.6e-05,1.6e-05,1.6e-05,1.7e-05,1.7e-05,1.7e-05,2.4e-05,2.3e-05,2.4e-05,2.4e-05,2.6e-05,2.6e-05,2.7e-05,2.7e-05,2.8e-05,3e-05],[7.1e-06,0.00019,0.0004,0.0004,0.0004,0.0004,0.0004,0.0004,0.0004,0.0004,0.00049,0.00061,0.00072,0.00072,0.00072,0.00086,0.00086,0.0011,0.0013,0.0013,0.0013,0.0015,0.0015,0.0024,0.0024,0.0032,0.0033,0.0033,0.0037,0.0037,0.0039,0.0043,0.0052,0.0057,0.0057,0.0057,0.0057,0.0057,0.0057,0.0057,0.0057,0.0057,0.0058,0.0058,0.0059,0.006,0.0061,0.0061,0.0065,0.0067,0.0068,0.007,0.007,0.007,0.0078,0.0078,0.008,0.008,0.0083,0.008500000000000001,0.008800000000000001,0.0092,0.0094,0.0094,0.01,0.01,0.011,0.011,0.011,0.011,0.011,0.011,0.012,0.012,0.012,0.012,0.012,0.013,0.013,0.013,0.013,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.015,0.015,0.015,0.015,0.016,0.017,0.017,0.017,0.017,0.017,0.018,0.018,0.018,0.019,0.019,0.019,0.019,0.019,0.019,0.019,0.019,0.019,0.019,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.021,0.021,0.021,0.021,0.022,0.022,0.022,0.023,0.023,0.023,0.023,0.023,0.023,0.023,0.024,0.024,0.024,0.025,0.025,0.026,0.026,0.026,0.026,0.026,0.027,0.027,0.028,0.028,0.028,0.028,0.028,0.028,0.028,0.028,0.028,0.029,0.029,0.029,0.029,0.029,0.029,0.029,0.029,0.029,0.029,0.03,0.03,0.03,0.031,0.032,0.032,0.032,0.032,0.032,0.032,0.032,0.033,0.033,0.033,0.033,0.033,0.034,0.034,0.034,0.035,0.036,0.036,0.036,0.036,0.037,0.037,0.037,0.038,0.038,0.039,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.041,0.041,0.041,0.042,0.042,0.043,0.043,0.043,0.043,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.044,0.047,0.047,0.047,0.047,0.048,0.048,0.048,0.049,0.049,0.049,0.049,0.051,0.051,0.051,0.051,0.052,0.052,0.052,0.053,0.053,0.054,0.054,0.054,0.054,0.054,0.056,0.056,0.056,0.056,0.056,0.056,0.056,0.056,0.056,0.056,0.058,0.059,0.059,0.059,0.059,0.06,0.061,0.061,0.061,0.061,0.061,0.061,0.061,0.061,0.061,0.062,0.062,0.062,0.062,0.063,0.063,0.063,0.064,0.064,0.064,0.064,0.066,0.066,0.066,0.066,0.066,0.066,0.066,0.066,0.066,0.067,0.067,0.067,0.067,0.068,0.068,0.068,0.068,0.068,0.068,0.068,0.068,0.068,0.068,0.06900000000000001,0.07099999999999999,0.07099999999999999,0.07099999999999999,0.07099999999999999,0.07099999999999999,0.07099999999999999,0.07099999999999999,0.07099999999999999,0.07199999999999999,0.07199999999999999,0.073,0.074,0.074,0.074,0.074,0.074,0.074,0.075,0.075,0.075,0.076,0.076,0.077,0.077,0.077,0.077,0.077,0.078,0.078,0.078,0.078,0.078,0.079,0.08,0.08,0.081,0.082,0.083,0.083,0.083,0.083,0.08400000000000001,0.08699999999999999,0.08699999999999999,0.08699999999999999,0.08699999999999999,0.08799999999999999,0.08799999999999999,0.08799999999999999,0.08799999999999999,0.08799999999999999,0.089,0.089,0.089,0.09,0.09,0.09,0.09,0.091,0.091,0.091,0.091,0.091,0.091,0.091,0.091,0.091,0.092,0.092,0.092,0.092,0.092,0.093,0.093,0.093,0.093,0.093,0.095,0.095,0.095,0.095,0.095,0.095,0.095,0.095,0.095,0.096,0.096,0.096,0.097,0.098,0.098,0.099,0.1,0.1,0.00044,0.0058,0.0058,0.0064,0.0083,0.0083,0.008999999999999999,0.0097,0.015,0.019,0.019,0.019,0.02,0.022,0.022,0.022,0.026,0.026,0.026,0.026,0.026,0.026,0.026,0.026,0.029,0.029,0.029,0.032,0.035,0.036,0.038,0.041,0.041,0.044,0.059,0.06,0.06,0.062,0.062,0.062,0.066,0.066,0.066,0.066,0.066,0.066,0.066,0.08500000000000001,0.08500000000000001,0.08500000000000001,0.08500000000000001,0.089,0.089,0.089,0.089,0.091,0.094]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Window<\/th>\n      <th>Peak<\/th>\n      <th>Lead SNP<\/th>\n      <th>Distance to peak (bp)<\/th>\n      <th>SNPs tested<\/th>\n      <th>Effect (logit)<\/th>\n      <th>Nominal p<\/th>\n      <th>Peak-level p<\/th>\n      <th>q<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"ftip","ordering":true,"columnDefs":[{"className":"dt-right","targets":[3,4,5,6,7,8]}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<ul>
+<li><strong>440 FIRE-QTL peaks with the in-peak window and 57 with the 2
+kb window.</strong> Every chromosome has in-peak hits.</li>
+<li>With the 2 kb window, 25 of the 57 lead SNPs lie inside the peak,
+and the median distance from the peak is 223 bp.</li>
+<li>Full tables:
+<code>results/final_scan_k0/summary/fireqtl_k0_{inpeak,2kb}_q0.10.tsv</code>
+(hits) and <code>fireqtl_k0_{inpeak,2kb}_all_peaks.tsv.gz</code> (all
+tested peaks).</li>
+</ul>
+</div>
+<div id="why-the-in-peak-window-finds-more-fire-qtls"
+class="section level1">
+<h1>3. Why the in-peak window finds more FIRE-QTLs</h1>
+<p><strong>Fewer peaks are tested in-peak.</strong> A peak can only be
+tested in a window that contains at least one common SNP (MAF ≥ 0.05, ≥
+10 genotyped samples). FIRE peaks are short (median about 235 bp), so
+fewer than half contain one. The in-peak set is a subset of the 2 kb
+set.</p>
+<pre class="r"><code>peak[, width := as.integer(sub(&quot;.*_([0-9]+)$&quot;, &quot;\\1&quot;, peak_ID)) - as.integer(sub(&quot;^chr[0-9]+_([0-9]+)_.*&quot;, &quot;\\1&quot;, peak_ID))]
+inpk &lt;- main[window_kb == 0 &amp; !is.na(perm_p), peak_ID]
+kb2  &lt;- main[window_kb == 2 &amp; !is.na(perm_p), peak_ID]
+peak[, width_bin := cut(width, c(0, 150, 250, 400, 800, Inf), dig.lab = 5,
+                        labels = c(&quot;≤ 150&quot;, &quot;150–250&quot;, &quot;250–400&quot;, &quot;400–800&quot;, &quot;&gt; 800&quot;))]
+wtab &lt;- peak[, .(Peaks = .N, `% tested in-peak` = round(100 * mean(peak_ID %in% inpk), 1),
+                 `% tested at 2 kb` = round(100 * mean(peak_ID %in% kb2), 1)), by = width_bin][order(width_bin)]
+setnames(wtab, &quot;width_bin&quot;, &quot;Peak width (bp)&quot;)
+show_tab(wtab, &quot;Share of testable peaks that can be tested, by peak width&quot;)</code></pre>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-9fa6da26214ebfd05e61" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9fa6da26214ebfd05e61">{"x":{"filter":"none","vertical":false,"caption":"<caption style=\"caption-side: left; text-align: left; color:black;  font-size:150% ;\">Share of testable peaks that can be tested, by peak width<\/caption>","data":[["≤ 150","150–250","250–400","400–800","&gt; 800"],[20480,90902,47740,27039,7416],[26.1,35.9,47.1,63.6,80.90000000000001],[93.2,93.40000000000001,93.8,93.59999999999999,93.59999999999999]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Peak width (bp)<\/th>\n      <th>Peaks<\/th>\n      <th>% tested in-peak<\/th>\n      <th>% tested at 2 kb<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","ordering":false,"columnDefs":[{"className":"dt-right","targets":[1,2,3]}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<p><strong>But the main reason is the number of SNPs per peak, not the
+number of peaks.</strong> The peak-level p-value accounts for searching
+across all SNPs in the window, so each extra flanking SNP makes the
+correction stricter. Holding the peak set fixed shows this:</p>
+<pre class="r"><code>same &lt;- main[peak_ID %in% inpk]
+same_2kb &lt;- same[window_kb == 2 &amp; !is.na(perm_p)]
+same_2kb[, q_same := qvalue::qvalue(perm_p)$qvalues]
+hit_in &lt;- main[window_kb == 0 &amp; !is.na(q) &amp; q &lt; 0.10, peak_ID]
+cmp &lt;- data.table(
+  `Peaks in the q-value calculation` = c(&quot;Peaks with an in-peak SNP&quot;, &quot;Peaks with an in-peak SNP&quot;, &quot;All peaks tested at 2 kb&quot;),
+  Window = c(&quot;SNPs in peak&quot;, &quot;SNPs within 2 kb&quot;, &quot;SNPs within 2 kb&quot;),
+  `Peaks tested` = format(c(length(inpk), nrow(same_2kb), length(kb2)), big.mark = &quot;,&quot;),
+  `Median SNPs tested per peak` = c(main[window_kb == 0 &amp; !is.na(perm_p), median(n_snps_tested)],
+                                    same_2kb[, median(n_snps_tested)],
+                                    main[window_kb == 2 &amp; !is.na(perm_p), median(n_snps_tested)]),
+  `q &lt; 0.10` = c(length(hit_in), same_2kb[, sum(q_same &lt; 0.10)], disc[window_kb == 2, q0.10]))
+show_tab(cmp, &quot;FIRE-QTL peaks with the two windows&quot;)</code></pre>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-1b1a8ec0941961691c13" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1b1a8ec0941961691c13">{"x":{"filter":"none","vertical":false,"caption":"<caption style=\"caption-side: left; text-align: left; color:black;  font-size:150% ;\">FIRE-QTL peaks with the two windows<\/caption>","data":[["Peaks with an in-peak SNP","Peaks with an in-peak SNP","All peaks tested at 2 kb"],["SNPs in peak","SNPs within 2 kb","SNPs within 2 kb"],[" 83,658"," 83,658","181,038"],[1,12,10],[440,138,57]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Peaks in the q-value calculation<\/th>\n      <th>Window<\/th>\n      <th>Peaks tested<\/th>\n      <th>Median SNPs tested per peak<\/th>\n      <th>q &lt; 0.10<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","ordering":false,"columnDefs":[{"className":"dt-right","targets":[3,4]}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<pre class="r"><code>r &lt;- merge(main[window_kb == 0 &amp; peak_ID %in% hit_in, .(peak_ID, p0 = perm_p, n0 = n_snps_tested)],
+           main[window_kb == 2, .(peak_ID, p2 = perm_p, n2 = n_snps_tested, lead2 = lead_dist)], by = &quot;peak_ID&quot;)</code></pre>
+<ul>
+<li>On the same 83,658 peaks, the in-peak window gives about 3× more
+FIRE-QTLs than the 2 kb window.</li>
+<li>For the 440 in-peak hits, the median number of SNPs tested is 2
+in-peak and 14 at 2 kb, and the peak-level p-value is a median 6.9×
+larger at 2 kb. For 268 of them, the lead SNP at 2 kb is still the one
+inside the peak, so the signal is the same but is penalized for the
+extra SNPs.</li>
+<li>The peaks without an in-peak SNP add little signal: only 7 of the 57
+FIRE-QTLs at 2 kb come from them. Adding these signal-poor peaks lowers
+the share of peaks with small p-values, which is why the 2 kb count
+drops further on the full peak set. The number of peaks tested on its
+own does not reduce discoveries.</li>
+</ul>
+<p><strong>Note:</strong> all FIRE-QTL peaks have peak-level p-values
+below 1/1,001, so they rely on the beta approximation beyond what 1,000
+permutations can resolve. Genome-wide, beta and empirical p-values agree
+well where both are informative (median ratio about 1.0), and checking
+the called peaks with more permutations is planned.</p>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>sessionInfo()</code></pre>
+<pre><code>R version 4.2.0 (2022-04-22)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Red Hat Enterprise Linux 8.10 (Ootpa)
+
+Matrix products: default
+BLAS/LAPACK: /software/openblas-0.3.13-el8-x86_64/lib/libopenblas_skylakexp-r0.3.13.so
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] ggplot2_3.4.2     data.table_1.14.4 workflowr_1.7.1  
+
+loaded via a namespace (and not attached):
+ [1] qvalue_2.32.0     tidyselect_1.2.0  xfun_0.59         bslib_0.3.1      
+ [5] reshape2_1.4.4    splines_4.2.0     colorspace_2.0-3  vctrs_0.6.1      
+ [9] generics_0.1.3    htmltools_0.5.7   yaml_2.3.5        utf8_1.2.2       
+[13] rlang_1.1.2       later_1.3.0       pillar_1.9.0      jquerylib_0.1.4  
+[17] glue_1.6.2        withr_2.5.0       plyr_1.8.7        lifecycle_1.0.4  
+[21] stringr_1.5.0     munsell_0.5.0     gtable_0.3.0      htmlwidgets_1.6.2
+[25] evaluate_0.15     labeling_0.4.2    knitr_1.51        callr_3.7.0      
+[29] fastmap_1.1.0     crosstalk_1.2.0   httpuv_1.6.5      ps_1.7.0         
+[33] fansi_1.0.3       Rcpp_1.1.1-1.1    promises_1.2.0.1  scales_1.2.0     
+[37] DT_0.22           jsonlite_2.0.0    farver_2.1.0      otel_0.2.0       
+[41] fs_1.5.2          digest_0.6.29     stringi_1.7.6     processx_3.5.3   
+[45] dplyr_1.1.2       getPass_0.2-2     rprojroot_2.0.3   grid_4.2.0       
+[49] cli_3.6.2         tools_4.2.0       magrittr_2.0.3    sass_0.4.1       
+[53] tibble_3.2.1      whisker_0.4       pkgconfig_2.0.3   ellipsis_0.3.2   
+[57] rmarkdown_2.31    httr_1.4.8        rstudioapi_0.14   R6_2.5.1         
+[61] git2r_0.30.1      compiler_4.2.0   </code></pre>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
