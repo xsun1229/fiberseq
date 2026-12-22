@@ -72,6 +72,10 @@ Source of the QQ-plot inflation in the FIRE-QTL mapping
 
 * [Wald test vs. likelihood-ratio test](fireQTL_inflation_wald_vs_lrt.html)
 
+Binomial GLMM (Kevin's model) vs. beta-binomial model
+
+* [Calibration on chr21/22](fireQTL_binomial_glmm.html)
+
 Choosing the number of PCs as covariates
 
 * [M-value PCs, k = 0–5](fireQTL_PC_selection.html)

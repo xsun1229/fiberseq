@@ -1,0 +1,109 @@
+---
+title: "FIRE-QTL: binomial GLMM vs. beta-binomial model"
+author: "XSun"
+date: "2026-12-22"
+output:
+  workflowr::wflow_html:
+    code_folding: hide
+    toc: true
+---
+
+```{r message=FALSE, warning=FALSE}
+library(data.table)
+library(ggplot2)
+
+dir_qtl <- "/project/spott/xsun/fiberseq/3.fireQTL/"
+dir_glmm <- file.path(dir_qtl, "results/pilot_binom_glmm/summary")
+
+show_tab <- function(dt, caption, n = 10) {
+  DT::datatable(dt, rownames = FALSE,
+                caption = htmltools::tags$caption(style = 'caption-side: left; text-align: left; color:black;  font-size:150% ;', caption),
+                options = list(pageLength = n, dom = "t", ordering = FALSE))
+}
+```
+
+# 1. The binomial GLMM
+
+As Xin and Kevin suggested, we tested a binomial generalized linear mixed model (GLMM) for FIRE-QTLs, as an alternative to the beta-binomial model. Kevin wrote the model (`test_fire_qtl_binom_glmm()` in his FIRE-QTL code, fitted with `glmmTMB`); see the "Binomial mixed model" section of his [QTL models](https://kevinlkx.github.io/fiber-seq-analysis/QTL_models.html) page.
+
+For sample *i* with *Y~i~* FIRE reads out of *N~i~* reads at a peak, and genotype *G~i~*:
+
+- *Y~i~* | *e~i~* ~ Binomial(*N~i~*, *p~i~*), logit(*p~i~*) = μ + *G~i~* β + *e~i~*, *e~i~* ~ N(0, σ²)
+- The per-sample random intercept *e~i~* plays the role of the beta-binomial overdispersion φ.
+- β is tested with a Wald z test, or with an LRT (1 df) against the model without genotype.
+
+We ran Kevin's function unchanged on the same chr21/22 tests as the [Wald vs. LRT comparison](fireQTL_inflation_wald_vs_lrt.html): real genotypes and 10 genotype permutations, same filters, 2 kb window, no covariates.
+
+# 2. Calibration under permutation
+
+Grey points are the 10 permutations, blue points are the real genotypes; the shaded band is the 95% interval for uniform p-values. All four panels contain the same 682,549 null and 68,250 observed tests (finite p-values under all four tests). In the beta-binomial row, the Wald test uses the `aod` fits (as in the earlier analysis) and the LRT uses the multi-start fitter.
+
+```{r fig.height=9, fig.width=10, warning=FALSE}
+d <- readRDS(file.path(dir_glmm, "pilot_glmm_all_tests.rds"))[paired4 == TRUE]
+mods <- c("Beta-binomial", "Binomial GLMM")
+L <- rbind(d[, .(model = mods[1], test = "Wald test", perm_idx, p = wald_p)],
+           d[, .(model = mods[1], test = "LRT",       perm_idx, p = lrt_p)],
+           d[, .(model = mods[2], test = "Wald test", perm_idx, p = glmm_wald_p)],
+           d[, .(model = mods[2], test = "LRT",       perm_idx, p = glmm_lrt_p)])
+L[, `:=`(model = factor(model, levels = mods), test = factor(test, levels = c("Wald test", "LRT")))]
+L[, set := factor(fifelse(perm_idx == 0, "Observed (real genotypes)", "Null (10 genotype permutations)"),
+                  levels = c("Null (10 genotype permutations)", "Observed (real genotypes)"))]
+
+lam <- function(p) median(qchisq(p, 1, lower.tail = FALSE)) / qchisq(0.5, 1)
+cap <- 10
+ann <- L[, .(lam_null = lam(p[perm_idx > 0]), r4 = mean(p[perm_idx > 0] < 1e-4) / 1e-4,
+             n_cap = sum(-log10(p[perm_idx > 0]) > cap)), by = .(model, test)]
+ann[, label := sprintf("null: lambda %.3f, p < 1e-4: %.2f× expected\nnull tests beyond 1e-%d (triangles at top): %d", lam_null, r4, cap, n_cap)]
+
+setorder(L, model, test, perm_idx, p)
+L[, `:=`(i = seq_len(.N), n = .N), by = .(model, test, perm_idx)]
+L[, `:=`(expected = -log10((i - 0.5) / n), observed = -log10(p))]
+L <- L[L[, .I[i <= 2000 | !duplicated(round(expected * 200))], by = .(model, test, perm_idx)]$V1]   # thin the bulk only
+L[, `:=`(capped = observed > cap, y = pmin(observed, cap))]
+
+nn <- as.integer(median(d[perm_idx > 0, .N, by = perm_idx]$N))
+ii <- unique(round(exp(seq(0, log(nn), length.out = 400))))
+band <- data.table(expected = -log10((ii - 0.5) / nn),
+                   lo = -log10(qbeta(0.975, ii, nn - ii + 1)), hi = -log10(qbeta(0.025, ii, nn - ii + 1)))
+
+ggplot(L, aes(expected, y)) +
+  geom_ribbon(data = band, aes(x = expected, ymin = lo, ymax = pmin(hi, cap)), inherit.aes = FALSE, fill = "#e6e6e6") +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#666666") +
+  geom_point(data = L[set != "Observed (real genotypes)"], aes(colour = set, shape = capped), size = 0.8, alpha = 0.5) +
+  geom_point(data = L[set == "Observed (real genotypes)"], aes(colour = set, shape = capped), size = 1.1) +
+  geom_text(data = ann, aes(x = 0, y = cap, label = label), hjust = 0, vjust = 1, size = 3.2, colour = "#333333", inherit.aes = FALSE) +
+  facet_grid(model ~ test) +
+  scale_colour_manual(values = c("Null (10 genotype permutations)" = "#9c9c9c", "Observed (real genotypes)" = "#257de0"), name = NULL) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), guide = "none") +
+  coord_cartesian(ylim = c(0, cap)) +
+  labs(x = expression(Expected~-log[10](p)), y = expression(Observed~-log[10](p))) +
+  theme_bw(base_size = 12) + theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+```{r}
+nc <- fread(file.path(dir_glmm, "null_calibration_paired.tsv"))
+nc[, model := fifelse(grepl("GLMM", arm), "Binomial GLMM", "Beta-binomial")]
+nc[, test := fifelse(grepl("^Wald", arm), "Wald", "LRT")]
+nc[, val := sprintf("%.2f× / %.2f×", `ratio_p<1e-04`, `ratio_p<1e-05`)]
+show_tab(dcast(nc, model ~ test, value.var = "val")[, .(model, Wald, LRT)],
+         "Null tests below p < 1e-4 / p < 1e-5: observed ÷ expected (1 = calibrated)")
+```
+
+- **With the LRT, the GLMM and the beta-binomial are equally well calibrated** (1.32× and 1.33× at p < 1e-4; λ about 1.06–1.08).
+- **The GLMM's Wald test is still inflated** (5.7× at p < 1e-4, 17× at p < 1e-5), less than the beta-binomial Wald test with `aod` (12× and 65×). As with the beta-binomial model, the choice of test matters more than the model.
+- **The remaining LRT inflation sits in the same tests for both models:** the 22% of tests where the random-effect SD (or φ) collapses to about 0 once genotype is added. The other tests are calibrated or slightly conservative.
+- The GLMM fits are stable: 99.99% converge without warnings.
+
+# 3. Observed data
+
+```{r}
+ag <- fread(file.path(dir_glmm, "agreement_observed.tsv"))
+ob <- d[perm_idx == 0]
+```
+
+- **The two LRTs give nearly the same results.** On the observed tests, their −log10 p-values have a Spearman correlation of `r ag[grepl("GLMM LRT vs", comparison), spearman]`, and the genotype effects `r ag[grepl("^effect", comparison), spearman]`.
+- **They find the same strong hits.** At p < 1e-4, the GLMM LRT finds `r ob[, sum(glmm_lrt_p < 1e-4)]` tests and the beta-binomial LRT `r ob[, sum(lrt_p < 1e-4)]`; `r ob[, sum(glmm_lrt_p < 1e-4 & lrt_p < 1e-4)]` are found by both.
+
+**Conclusion:** the binomial GLMM with an LRT is a valid alternative to the beta-binomial LRT, with the same calibration and nearly the same hits; its Wald test should not be used. The genome-wide mapping uses the beta-binomial LRT; given how closely the two LRTs agree, switching to the GLMM is not expected to change the results much.
+
+Scripts and results: `/project/spott/xsun/fiberseq/3.fireQTL/` (scripts 18–21)
