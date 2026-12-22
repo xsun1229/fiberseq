@@ -79,3 +79,7 @@ Binomial GLMM (Kevin's model) vs. beta-binomial model
 Choosing the number of PCs as covariates
 
 * [M-value PCs, k = 0–5](fireQTL_PC_selection.html)
+
+Genome-wide FIRE-QTL mapping (no PCs; in-peak and 2 kb windows)
+
+* [Results](fireQTL_genomewide_k0.html)

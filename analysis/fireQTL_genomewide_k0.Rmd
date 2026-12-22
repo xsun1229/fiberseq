@@ -1,0 +1,120 @@
+---
+title: "FIRE-QTL: genome-wide mapping (no PCs)"
+author: "XSun"
+date: "2026-12-18"
+output:
+  workflowr::wflow_html:
+    code_folding: hide
+    toc: true
+---
+
+```{r message=FALSE, warning=FALSE}
+library(data.table)
+library(ggplot2)
+
+dir_qtl <- "/project/spott/xsun/fiberseq/3.fireQTL/"
+dir_sum <- file.path(dir_qtl, "results/final_scan_k0/summary")
+
+show_tab <- function(dt, caption, n = 10, dom = "t") {
+  DT::datatable(dt, rownames = FALSE,
+                caption = htmltools::tags$caption(style = 'caption-side: left; text-align: left; color:black;  font-size:150% ;', caption),
+                options = list(pageLength = n, dom = dom, ordering = dom != "t"))
+}
+col_window <- c("SNPs in peak" = "#257de0", "SNPs within 2 kb" = "#f47230")
+
+res  <- readRDS(file.path(dir_sum, "final_scan_all.rds"))
+main <- res$main
+peak <- res$peak
+main[, window := fifelse(window_kb == 0, "SNPs in peak", "SNPs within 2 kb")]
+```
+
+# 1. Setup
+
+- **Model:** beta-binomial likelihood-ratio test with the multi-start fitter ([why the LRT](fireQTL_inflation_wald_vs_lrt.html)), no PC covariates ([why k = 0](fireQTL_PC_selection.html)).
+- **Two windows**, from the same fits: SNPs inside the peak, and SNPs within 2 kb of the peak edges.
+- **Peaks:** all 193,577 testable FIRE peaks on the 22 autosomes (including chr14), 27 YRI LCLs.
+- **Peak-level p-value:** the smallest SNP p-value in the window, calibrated by permuting FIRE and read counts together across samples. Each peak gets 20 permutations, continuing to 100 and then 1,000 for peaks that still look promising; p-values come from the beta approximation (as in FastQTL) once a peak has at least 100 permutations.
+- **FIRE-QTL peaks:** Storey q < 0.10, computed genome-wide for each window.
+
+Scripts and results: `/project/spott/xsun/fiberseq/3.fireQTL/` (scripts 12, 13, 16, 17)
+
+# 2. Result
+
+```{r}
+disc <- fread(file.path(dir_sum, "discoveries_by_window.tsv"))
+disc[, window := fifelse(window_kb == 0, "SNPs in peak", "SNPs within 2 kb")]
+show_tab(disc[, .(Window = window, `Peaks tested` = format(peaks_tested, big.mark = ","),
+                  `q < 0.05` = q0.05, `q < 0.10` = q0.10,
+                  `Largest p-value at q < 0.10` = signif(max_perm_p_at_q0.10, 2))],
+         "FIRE-QTL peaks, genome-wide")
+```
+
+```{r fig.height=4, fig.width=10}
+bychr <- main[!is.na(q), .(hits = sum(q < 0.10)), by = .(chr, window)]
+bychr[, chr := factor(chr, levels = paste0("chr", 1:22))]
+ggplot(bychr, aes(chr, hits, fill = window)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75, colour = "white", linewidth = 0.3) +
+  scale_fill_manual(values = col_window, name = NULL) +
+  scale_x_discrete(labels = function(x) sub("chr", "", x)) +
+  labs(x = "Chromosome", y = "FIRE-QTL peaks (q < 0.10)") +
+  theme_bw(base_size = 12) +
+  theme(legend.position = "bottom", panel.grid.major.x = element_blank(), panel.grid.minor = element_blank())
+```
+
+```{r}
+hits <- main[!is.na(q) & q < 0.10]
+show_tab(hits[order(window, q), .(Window = window, Peak = peak_ID, `Lead SNP` = lead_SNPID,
+                                  `Distance to peak (bp)` = lead_dist,
+                                  `SNPs tested` = n_snps_tested,
+                                  `Effect (logit)` = round(lead_beta, 2),
+                                  `Nominal p` = signif(nominal_min_p, 2),
+                                  `Peak-level p` = signif(perm_p, 2), q = signif(q, 2))],
+         "FIRE-QTL peaks at q < 0.10 (searchable)", n = 10, dom = "ftip")
+```
+
+- **`r disc[window_kb == 0, q0.10]` FIRE-QTL peaks with the in-peak window and `r disc[window_kb == 2, q0.10]` with the 2 kb window.** Every chromosome has in-peak hits.
+- With the 2 kb window, `r hits[window_kb == 2, sum(lead_dist == 0)]` of the `r nrow(hits[window_kb == 2])` lead SNPs lie inside the peak, and the median distance from the peak is `r as.integer(hits[window_kb == 2, median(lead_dist)])` bp.
+- Full tables: `results/final_scan_k0/summary/fireqtl_k0_{inpeak,2kb}_q0.10.tsv` (hits) and `fireqtl_k0_{inpeak,2kb}_all_peaks.tsv.gz` (all tested peaks).
+
+# 3. Why the in-peak window finds more FIRE-QTLs
+
+**Fewer peaks are tested in-peak.** A peak can only be tested in a window that contains at least one common SNP (MAF ≥ 0.05, ≥ 10 genotyped samples). FIRE peaks are short (median about 235 bp), so fewer than half contain one. The in-peak set is a subset of the 2 kb set.
+
+```{r}
+peak[, width := as.integer(sub(".*_([0-9]+)$", "\\1", peak_ID)) - as.integer(sub("^chr[0-9]+_([0-9]+)_.*", "\\1", peak_ID))]
+inpk <- main[window_kb == 0 & !is.na(perm_p), peak_ID]
+kb2  <- main[window_kb == 2 & !is.na(perm_p), peak_ID]
+peak[, width_bin := cut(width, c(0, 150, 250, 400, 800, Inf), dig.lab = 5,
+                        labels = c("≤ 150", "150–250", "250–400", "400–800", "> 800"))]
+wtab <- peak[, .(Peaks = .N, `% tested in-peak` = round(100 * mean(peak_ID %in% inpk), 1),
+                 `% tested at 2 kb` = round(100 * mean(peak_ID %in% kb2), 1)), by = width_bin][order(width_bin)]
+setnames(wtab, "width_bin", "Peak width (bp)")
+show_tab(wtab, "Share of testable peaks that can be tested, by peak width")
+```
+
+**But the main reason is the number of SNPs per peak, not the number of peaks.** The peak-level p-value accounts for searching across all SNPs in the window, so each extra flanking SNP makes the correction stricter. Holding the peak set fixed shows this:
+
+```{r}
+same <- main[peak_ID %in% inpk]
+same_2kb <- same[window_kb == 2 & !is.na(perm_p)]
+same_2kb[, q_same := qvalue::qvalue(perm_p)$qvalues]
+hit_in <- main[window_kb == 0 & !is.na(q) & q < 0.10, peak_ID]
+cmp <- data.table(
+  `Peaks in the q-value calculation` = c("Peaks with an in-peak SNP", "Peaks with an in-peak SNP", "All peaks tested at 2 kb"),
+  Window = c("SNPs in peak", "SNPs within 2 kb", "SNPs within 2 kb"),
+  `Peaks tested` = format(c(length(inpk), nrow(same_2kb), length(kb2)), big.mark = ","),
+  `Median SNPs tested per peak` = c(main[window_kb == 0 & !is.na(perm_p), median(n_snps_tested)],
+                                    same_2kb[, median(n_snps_tested)],
+                                    main[window_kb == 2 & !is.na(perm_p), median(n_snps_tested)]),
+  `q < 0.10` = c(length(hit_in), same_2kb[, sum(q_same < 0.10)], disc[window_kb == 2, q0.10]))
+show_tab(cmp, "FIRE-QTL peaks with the two windows")
+
+r <- merge(main[window_kb == 0 & peak_ID %in% hit_in, .(peak_ID, p0 = perm_p, n0 = n_snps_tested)],
+           main[window_kb == 2, .(peak_ID, p2 = perm_p, n2 = n_snps_tested, lead2 = lead_dist)], by = "peak_ID")
+```
+
+- On the same `r format(length(inpk), big.mark = ",")` peaks, the in-peak window gives about `r round(length(hit_in) / same_2kb[, sum(q_same < 0.10)])`× more FIRE-QTLs than the 2 kb window.
+- For the `r length(hit_in)` in-peak hits, the median number of SNPs tested is `r median(r$n0)` in-peak and `r median(r$n2)` at 2 kb, and the peak-level p-value is a median `r round(median(r$p2 / r$p0), 1)`× larger at 2 kb. For `r r[, sum(lead2 == 0)]` of them, the lead SNP at 2 kb is still the one inside the peak, so the signal is the same but is penalized for the extra SNPs.
+- The peaks without an in-peak SNP add little signal: only `r length(setdiff(hits[window_kb == 2, peak_ID], inpk))` of the `r nrow(hits[window_kb == 2])` FIRE-QTLs at 2 kb come from them. Adding these signal-poor peaks lowers the share of peaks with small p-values, which is why the 2 kb count drops further on the full peak set. The number of peaks tested on its own does not reduce discoveries.
+
+**Note:** all FIRE-QTL peaks have peak-level p-values below 1/1,001, so they rely on the beta approximation beyond what 1,000 permutations can resolve. Genome-wide, beta and empirical p-values agree well where both are informative (median ratio about 1.0), and checking the called peaks with more permutations is planned.
