@@ -24,7 +24,7 @@ show_tab <- function(dt, caption, n = 10) {
 
 # 1. The binomial GLMM
 
-As Xin and Kevin suggested, we tested a binomial generalized linear mixed model (GLMM) for FIRE-QTLs, as an alternative to the beta-binomial model. Kevin wrote the model (`test_fire_qtl_binom_glmm()` in his FIRE-QTL code, fitted with `glmmTMB`); see the "Binomial mixed model" section of his [QTL models](https://kevinlkx.github.io/fiber-seq-analysis/QTL_models.html) page.
+We tested a binomial generalized linear mixed model (GLMM) for FIRE-QTLs, as an alternative to the beta-binomial model. Kevin wrote the model (`test_fire_qtl_binom_glmm()` in his FIRE-QTL code, fitted with `glmmTMB`); see the "Binomial mixed model" section of his [QTL models](https://kevinlkx.github.io/fiber-seq-analysis/QTL_models.html) page.
 
 For sample *i* with *Y~i~* FIRE reads out of *N~i~* reads at a peak, and genotype *G~i~*:
 
