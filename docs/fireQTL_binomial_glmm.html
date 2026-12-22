@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="XSun" />
+
+<meta name="date" content="2026-12-22" />
+
+<title>FIRE-QTL: binomial GLMM vs. beta-binomial model</title>
+
+<script src="site_libs/header-attrs-2.31/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<script src="site_libs/htmlwidgets-1.6.2/htmlwidgets.js"></script>
+<link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="site_libs/datatables-binding-0.22/datatables.js"></script>
+<link href="site_libs/dt-core-1.11.3/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="site_libs/dt-core-1.11.3/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="site_libs/dt-core-1.11.3/js/jquery.dataTables.min.js"></script>
+<link href="site_libs/crosstalk-1.2.0/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.0/js/crosstalk.min.js"></script>
+<link href="site_libs/font-awesome-6.2.1/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.2.1/css/v4-shims.min.css" rel="stylesheet" />
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">fiberseq</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+<li>
+  <a href="license.html">License</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/xsun1229/fiberseq">
+    <span class="fab fa-github"></span>
+     
+    Source code
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">FIRE-QTL: binomial GLMM vs. beta-binomial
+model</h1>
+<h4 class="author">XSun</h4>
+<h4 class="date">2026-12-22</h4>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2026-12-22
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
+</p>
+<p>
+<strong>Knit directory:</strong> <code>fiberseq/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.1). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20250831code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20250831)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed20250831code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(20250831)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree12d3e3868d981883dbf5c0f1b069abe1a736864etargetblank12d3e38a">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://github.com/xsun1229/fiberseq/tree/12d3e3868d981883dbf5c0f1b069abe1a736864e" target="_blank">12d3e38</a>
+</a>
+</p>
+</div>
+<div
+id="strongRepositoryversionstrongahrefhttpsgithubcomxsun1229fiberseqtree12d3e3868d981883dbf5c0f1b069abe1a736864etargetblank12d3e38a"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version
+<a href="https://github.com/xsun1229/fiberseq/tree/12d3e3868d981883dbf5c0f1b069abe1a736864e" target="_blank">12d3e38</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+Untracked files:
+    Untracked:  analysis/fireQTL_genomewide_k0.Rmd
+
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+
+<p>
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/fireQTL_binomial_glmm.Rmd</code>)
+and HTML (<code>docs/fireQTL_binomial_glmm.html</code>) files. If you’ve
+configured a remote Git repository (see <code>?wflow_git_remote</code>),
+click on the hyperlinks in the table below to view the files as they
+were in that past version.
+</p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/xsun1229/fiberseq/blob/12d3e3868d981883dbf5c0f1b069abe1a736864e/analysis/fireQTL_binomial_glmm.Rmd" target="_blank">12d3e38</a>
+</td>
+<td>
+XSun
+</td>
+<td>
+2026-12-22
+</td>
+<td>
+Add FIRE-QTL binomial GLMM page
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</div>
+</div>
+</div>
+<pre class="r"><code>library(data.table)
+library(ggplot2)
+
+dir_qtl &lt;- &quot;/project/spott/xsun/fiberseq/3.fireQTL/&quot;
+dir_glmm &lt;- file.path(dir_qtl, &quot;results/pilot_binom_glmm/summary&quot;)
+
+show_tab &lt;- function(dt, caption, n = 10) {
+  DT::datatable(dt, rownames = FALSE,
+                caption = htmltools::tags$caption(style = &#39;caption-side: left; text-align: left; color:black;  font-size:150% ;&#39;, caption),
+                options = list(pageLength = n, dom = &quot;t&quot;, ordering = FALSE))
+}</code></pre>
+<div id="the-binomial-glmm" class="section level1">
+<h1>1. The binomial GLMM</h1>
+<p>As Xin and Kevin suggested, we tested a binomial generalized linear
+mixed model (GLMM) for FIRE-QTLs, as an alternative to the beta-binomial
+model. Kevin wrote the model (<code>test_fire_qtl_binom_glmm()</code> in
+his FIRE-QTL code, fitted with <code>glmmTMB</code>); see the “Binomial
+mixed model” section of his <a
+href="https://kevinlkx.github.io/fiber-seq-analysis/QTL_models.html">QTL
+models</a> page.</p>
+<p>For sample <em>i</em> with <em>Y<sub>i</sub></em> FIRE reads out of
+<em>N<sub>i</sub></em> reads at a peak, and genotype
+<em>G<sub>i</sub></em>:</p>
+<ul>
+<li><em>Y<sub>i</sub></em> | <em>e<sub>i</sub></em> ~
+Binomial(<em>N<sub>i</sub></em>, <em>p<sub>i</sub></em>),
+logit(<em>p<sub>i</sub></em>) = μ + <em>G<sub>i</sub></em> β +
+<em>e<sub>i</sub></em>, <em>e<sub>i</sub></em> ~ N(0, σ²)</li>
+<li>The per-sample random intercept <em>e<sub>i</sub></em> plays the
+role of the beta-binomial overdispersion φ.</li>
+<li>β is tested with a Wald z test, or with an LRT (1 df) against the
+model without genotype.</li>
+</ul>
+<p>We ran Kevin’s function unchanged on the same chr21/22 tests as the
+<a href="fireQTL_inflation_wald_vs_lrt.html">Wald vs. LRT
+comparison</a>: real genotypes and 10 genotype permutations, same
+filters, 2 kb window, no covariates.</p>
+</div>
+<div id="calibration-under-permutation" class="section level1">
+<h1>2. Calibration under permutation</h1>
+<p>Grey points are the 10 permutations, blue points are the real
+genotypes; the shaded band is the 95% interval for uniform p-values. All
+four panels contain the same 682,549 null and 68,250 observed tests
+(finite p-values under all four tests). In the beta-binomial row, the
+Wald test uses the <code>aod</code> fits (as in the earlier analysis)
+and the LRT uses the multi-start fitter.</p>
+<pre class="r"><code>d &lt;- readRDS(file.path(dir_glmm, &quot;pilot_glmm_all_tests.rds&quot;))[paired4 == TRUE]
+mods &lt;- c(&quot;Beta-binomial&quot;, &quot;Binomial GLMM&quot;)
+L &lt;- rbind(d[, .(model = mods[1], test = &quot;Wald test&quot;, perm_idx, p = wald_p)],
+           d[, .(model = mods[1], test = &quot;LRT&quot;,       perm_idx, p = lrt_p)],
+           d[, .(model = mods[2], test = &quot;Wald test&quot;, perm_idx, p = glmm_wald_p)],
+           d[, .(model = mods[2], test = &quot;LRT&quot;,       perm_idx, p = glmm_lrt_p)])
+L[, `:=`(model = factor(model, levels = mods), test = factor(test, levels = c(&quot;Wald test&quot;, &quot;LRT&quot;)))]
+L[, set := factor(fifelse(perm_idx == 0, &quot;Observed (real genotypes)&quot;, &quot;Null (10 genotype permutations)&quot;),
+                  levels = c(&quot;Null (10 genotype permutations)&quot;, &quot;Observed (real genotypes)&quot;))]
+
+lam &lt;- function(p) median(qchisq(p, 1, lower.tail = FALSE)) / qchisq(0.5, 1)
+cap &lt;- 10
+ann &lt;- L[, .(lam_null = lam(p[perm_idx &gt; 0]), r4 = mean(p[perm_idx &gt; 0] &lt; 1e-4) / 1e-4,
+             n_cap = sum(-log10(p[perm_idx &gt; 0]) &gt; cap)), by = .(model, test)]
+ann[, label := sprintf(&quot;null: lambda %.3f, p &lt; 1e-4: %.2f× expected\nnull tests beyond 1e-%d (triangles at top): %d&quot;, lam_null, r4, cap, n_cap)]
+
+setorder(L, model, test, perm_idx, p)
+L[, `:=`(i = seq_len(.N), n = .N), by = .(model, test, perm_idx)]
+L[, `:=`(expected = -log10((i - 0.5) / n), observed = -log10(p))]
+L &lt;- L[L[, .I[i &lt;= 2000 | !duplicated(round(expected * 200))], by = .(model, test, perm_idx)]$V1]   # thin the bulk only
+L[, `:=`(capped = observed &gt; cap, y = pmin(observed, cap))]
+
+nn &lt;- as.integer(median(d[perm_idx &gt; 0, .N, by = perm_idx]$N))
+ii &lt;- unique(round(exp(seq(0, log(nn), length.out = 400))))
+band &lt;- data.table(expected = -log10((ii - 0.5) / nn),
+                   lo = -log10(qbeta(0.975, ii, nn - ii + 1)), hi = -log10(qbeta(0.025, ii, nn - ii + 1)))
+
+ggplot(L, aes(expected, y)) +
+  geom_ribbon(data = band, aes(x = expected, ymin = lo, ymax = pmin(hi, cap)), inherit.aes = FALSE, fill = &quot;#e6e6e6&quot;) +
+  geom_abline(slope = 1, intercept = 0, linetype = &quot;dashed&quot;, colour = &quot;#666666&quot;) +
+  geom_point(data = L[set != &quot;Observed (real genotypes)&quot;], aes(colour = set, shape = capped), size = 0.8, alpha = 0.5) +
+  geom_point(data = L[set == &quot;Observed (real genotypes)&quot;], aes(colour = set, shape = capped), size = 1.1) +
+  geom_text(data = ann, aes(x = 0, y = cap, label = label), hjust = 0, vjust = 1, size = 3.2, colour = &quot;#333333&quot;, inherit.aes = FALSE) +
+  facet_grid(model ~ test) +
+  scale_colour_manual(values = c(&quot;Null (10 genotype permutations)&quot; = &quot;#9c9c9c&quot;, &quot;Observed (real genotypes)&quot; = &quot;#257de0&quot;), name = NULL) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), guide = &quot;none&quot;) +
+  coord_cartesian(ylim = c(0, cap)) +
+  labs(x = expression(Expected~-log[10](p)), y = expression(Observed~-log[10](p))) +
+  theme_bw(base_size = 12) + theme(legend.position = &quot;bottom&quot;, panel.grid.minor = element_blank())</code></pre>
+<p><img src="figure/fireQTL_binomial_glmm.Rmd/unnamed-chunk-2-1.png" alt="" width="960" style="display: block; margin: auto;" /></p>
+<pre class="r"><code>nc &lt;- fread(file.path(dir_glmm, &quot;null_calibration_paired.tsv&quot;))
+nc[, model := fifelse(grepl(&quot;GLMM&quot;, arm), &quot;Binomial GLMM&quot;, &quot;Beta-binomial&quot;)]
+nc[, test := fifelse(grepl(&quot;^Wald&quot;, arm), &quot;Wald&quot;, &quot;LRT&quot;)]
+nc[, val := sprintf(&quot;%.2f× / %.2f×&quot;, `ratio_p&lt;1e-04`, `ratio_p&lt;1e-05`)]
+show_tab(dcast(nc, model ~ test, value.var = &quot;val&quot;)[, .(model, Wald, LRT)],
+         &quot;Null tests below p &lt; 1e-4 / p &lt; 1e-5: observed ÷ expected (1 = calibrated)&quot;)</code></pre>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-55d484e2ce688c3024c2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-55d484e2ce688c3024c2">{"x":{"filter":"none","vertical":false,"caption":"<caption style=\"caption-side: left; text-align: left; color:black;  font-size:150% ;\">Null tests below p &lt; 1e-4 / p &lt; 1e-5: observed ÷ expected (1 = calibrated)<\/caption>","data":[["Beta-binomial","Binomial GLMM"],["11.94× / 65.20×","5.68× / 16.70×"],["1.33× / 1.90×","1.32× / 1.76×"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>model<\/th>\n      <th>Wald<\/th>\n      <th>LRT<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","ordering":false,"columnDefs":[],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<ul>
+<li><strong>With the LRT, the GLMM and the beta-binomial are equally
+well calibrated</strong> (1.32× and 1.33× at p &lt; 1e-4; λ about
+1.06–1.08).</li>
+<li><strong>The GLMM’s Wald test is still inflated</strong> (5.7× at p
+&lt; 1e-4, 17× at p &lt; 1e-5), less than the beta-binomial Wald test
+with <code>aod</code> (12× and 65×). As with the beta-binomial model,
+the choice of test matters more than the model.</li>
+<li><strong>The remaining LRT inflation sits in the same tests for both
+models:</strong> the 22% of tests where the random-effect SD (or φ)
+collapses to about 0 once genotype is added. The other tests are
+calibrated or slightly conservative.</li>
+<li>The GLMM fits are stable: 99.99% converge without warnings.</li>
+</ul>
+</div>
+<div id="observed-data" class="section level1">
+<h1>3. Observed data</h1>
+<pre class="r"><code>ag &lt;- fread(file.path(dir_glmm, &quot;agreement_observed.tsv&quot;))
+ob &lt;- d[perm_idx == 0]</code></pre>
+<ul>
+<li><strong>The two LRTs give nearly the same results.</strong> On the
+observed tests, their −log10 p-values have a Spearman correlation of
+0.987, and the genotype effects 0.993.</li>
+<li><strong>They find the same strong hits.</strong> At p &lt; 1e-4, the
+GLMM LRT finds 57 tests and the beta-binomial LRT 55; 55 are found by
+both.</li>
+</ul>
+<p><strong>Conclusion:</strong> the binomial GLMM with an LRT is a valid
+alternative to the beta-binomial LRT, with the same calibration and
+nearly the same hits; its Wald test should not be used. The genome-wide
+mapping uses the beta-binomial LRT; given how closely the two LRTs
+agree, switching to the GLMM is not expected to change the results
+much.</p>
+<p>Scripts and results:
+<code>/project/spott/xsun/fiberseq/3.fireQTL/</code> (scripts 18–21)</p>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>sessionInfo()</code></pre>
+<pre><code>R version 4.2.0 (2022-04-22)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Red Hat Enterprise Linux 8.10 (Ootpa)
+
+Matrix products: default
+BLAS/LAPACK: /software/openblas-0.3.13-el8-x86_64/lib/libopenblas_skylakexp-r0.3.13.so
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] ggplot2_3.4.2     data.table_1.14.4 workflowr_1.7.1  
+
+loaded via a namespace (and not attached):
+ [1] tidyselect_1.2.0  xfun_0.59         bslib_0.3.1       colorspace_2.0-3 
+ [5] vctrs_0.6.1       generics_0.1.3    htmltools_0.5.7   yaml_2.3.5       
+ [9] utf8_1.2.2        rlang_1.1.2       later_1.3.0       pillar_1.9.0     
+[13] jquerylib_0.1.4   glue_1.6.2        withr_2.5.0       lifecycle_1.0.4  
+[17] stringr_1.5.0     munsell_0.5.0     gtable_0.3.0      htmlwidgets_1.6.2
+[21] evaluate_0.15     labeling_0.4.2    knitr_1.51        callr_3.7.0      
+[25] fastmap_1.1.0     crosstalk_1.2.0   httpuv_1.6.5      ps_1.7.0         
+[29] fansi_1.0.3       Rcpp_1.1.1-1.1    DT_0.22           promises_1.2.0.1 
+[33] scales_1.2.0      jsonlite_2.0.0    farver_2.1.0      otel_0.2.0       
+[37] fs_1.5.2          digest_0.6.29     stringi_1.7.6     processx_3.5.3   
+[41] dplyr_1.1.2       getPass_0.2-2     rprojroot_2.0.3   grid_4.2.0       
+[45] cli_3.6.2         tools_4.2.0       magrittr_2.0.3    sass_0.4.1       
+[49] tibble_3.2.1      whisker_0.4       pkgconfig_2.0.3   ellipsis_0.3.2   
+[53] rmarkdown_2.31    httr_1.4.8        rstudioapi_0.14   R6_2.5.1         
+[57] git2r_0.30.1      compiler_4.2.0   </code></pre>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
